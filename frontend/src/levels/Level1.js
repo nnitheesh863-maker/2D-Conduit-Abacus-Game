@@ -16,10 +16,10 @@ export const Level1 = {
     { index: 2, targetSum: 4 },
   ],
   beads: [
-    { id: 'l1-b1', value: 2, polarity: POLARITY.POSITIVE, conduitIndex: 0, colIndex: 1 },
-    { id: 'l1-b2', value: 3, polarity: POLARITY.NEGATIVE, conduitIndex: 0, colIndex: 2 },
-    { id: 'l1-b3', value: 1, polarity: POLARITY.NEGATIVE, conduitIndex: 1, colIndex: 0 },
-    { id: 'l1-b4', value: 4, polarity: POLARITY.POSITIVE, conduitIndex: 1, colIndex: 1 },
+    { id: 'l1-b1', value: 2, polarity: POLARITY.POSITIVE, conduitIndex: 0, colIndex: 1, targetCol: 0 },
+    { id: 'l1-b2', value: 3, polarity: POLARITY.NEGATIVE, conduitIndex: 0, colIndex: 2, targetCol: 1 },
+    { id: 'l1-b3', value: 1, polarity: POLARITY.NEGATIVE, conduitIndex: 1, colIndex: 0, targetCol: 0 },
+    { id: 'l1-b4', value: 4, polarity: POLARITY.POSITIVE, conduitIndex: 1, colIndex: 1, targetCol: 2 },
   ],
   bridges: [
     { id: 'l1-br1', colIndex: 0, conduitA: 0, conduitB: 1 },

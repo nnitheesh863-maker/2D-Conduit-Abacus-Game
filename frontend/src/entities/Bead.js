@@ -7,6 +7,7 @@ export class Bead {
     polarity = POLARITY.POSITIVE,
     conduitIndex = 0,
     colIndex = 0,
+    targetCol = null,
     x = 0,
     y = 0,
     radius = 28,
@@ -17,6 +18,7 @@ export class Bead {
     this.polarity = polarity;
     this.conduitIndex = conduitIndex;
     this.colIndex = colIndex;
+    this.targetCol = targetCol;
     this.x = x;
     this.y = y;
     this.targetX = x;

@@ -304,8 +304,8 @@ export class Game {
         if (bead.conduitIndex !== obs.conduitIndex) continue;
         const dx = Math.abs(bead.x - obs.x);
         if (dx < bead.radius + (obs.radius || 16) * 0.8) {
-          obs.cooldown = 1.2;
-          this._applyEnergyDrain(12, 'Arc damper interference drained 12% energy.');
+          obs.cooldown = 1.4;
+          this._applyEnergyDrain(6, 'Arc damper interference drained 6% energy.');
           const pushDir = bead.x >= obs.x ? 1 : -1;
           bead.vx += pushDir * 240;
           this.particleSystem?.burst(bead.x, bead.y, GAME_CONFIG.COLORS.MAGENTA, 14);
@@ -317,7 +317,7 @@ export class Game {
   }
 
   _applySurgeDamage(hitBeads) {
-    this._applyEnergyDrain(16, 'High-voltage surge struck an active bead (-16% energy).');
+    this._applyEnergyDrain(8, 'High-voltage surge touched an active bead (-8% energy).');
     for (const bead of hitBeads) {
       this.particleSystem?.burst(bead.x, bead.y, GAME_CONFIG.COLORS.MAGENTA, 18);
     }
