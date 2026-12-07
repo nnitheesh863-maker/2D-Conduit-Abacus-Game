@@ -4,6 +4,7 @@ import { EventBus } from '../src/core/EventBus.js';
 import { GameState } from '../src/core/GameState.js';
 import { AnimationManager } from '../src/engine/AnimationManager.js';
 import { CollisionSystem } from '../src/engine/CollisionSystem.js';
+import { ParticleSystem } from '../src/engine/ParticleSystem.js';
 import { PhysicsEngine } from '../src/engine/PhysicsEngine.js';
 import { StorageService } from '../src/services/StorageService.js';
 import { AbacusSystem } from '../src/systems/AbacusSystem.js';
@@ -244,5 +245,54 @@ describe('Conduit Abacus Core Gameplay & Physics', () => {
     const storage = new StorageService();
     const fallback = storage.loadProgress();
     assert.equal(fallback.unlockedLevel, 1);
+  });
+
+  it('solves every sector 1..6 step-by-step using targetCol arrow solver and animates shockwave rings', () => {
+    for (let levelId = 1; levelId <= 6; levelId++) {
+      const def = levelManager.getLevelDefinition(levelId);
+      const board = makeBoard(def.columns.length, def.conduitsCount);
+      const { conduits, columns, beads, bridges, obstacles } = levelManager.buildEntities(def, board);
+
+      let guard = 0;
+      while (guard < 40) {
+        const nextBead = beads.find((b) => b.colIndex !== b.targetCol);
+        if (!nextBead) break;
+
+        // Find any bead currently able to advance toward its targetCol (mirrors getNextBestMoveGuide)
+        let moved = false;
+        for (const b of beads) {
+          if (b.colIndex === b.targetCol) continue;
+          const conduit = conduits[b.conduitIndex];
+          if (physicsEngine.canOccupySlot(b, b.targetCol, { conduit, beads, obstacles })) {
+            b.colIndex = b.targetCol;
+            b.x = conduit.slotXPositions[b.targetCol];
+            moved = true;
+            break;
+          }
+          const stepCol = b.colIndex + (b.targetCol > b.colIndex ? 1 : -1);
+          if (physicsEngine.canOccupySlot(b, stepCol, { conduit, beads, obstacles })) {
+            b.colIndex = stepCol;
+            b.x = conduit.slotXPositions[stepCol];
+            moved = true;
+            break;
+          }
+        }
+        assert.equal(moved, true, `Solver stalled on Level ${levelId}`);
+        guard += 1;
+      }
+
+      const ab = abacusSystem.evaluate(columns, beads, { silent: true });
+      const pol = polaritySystem.evaluate(bridges, beads, conduits, { silent: true });
+      assert.equal(ab.allSatisfied, true, `Level ${levelId} columns not solved by arrow guide`);
+      assert.equal(pol.allStable, true, `Level ${levelId} bridges not solved by arrow guide`);
+    }
+
+    const ps = new ParticleSystem();
+    ps.spawnRing(100, 100, '#00E5FF', 60, 0.4);
+    assert.equal(ps.rings[0].active, true);
+    ps.update(0.2);
+    assert.ok(ps.rings[0].radius > 10);
+    ps.update(0.3);
+    assert.equal(ps.rings[0].active, false);
   });
 });
