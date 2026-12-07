@@ -334,17 +334,20 @@ export class EntityRenderer {
         ctx.lineTo(x, y2);
         ctx.stroke();
 
-        // Inner white-hot plasma filament
-        ctx.strokeStyle = '#E6FFF1';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        for (let i = 0; i <= 8; i++) {
-          const py = y1 + ((y2 - y1) * i) / 8;
-          const px = x + (i === 0 || i === 8 ? 0 : Math.sin(time * 22 + i * 2) * 3.5);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        // Double-helix intertwined plasma strands
+        for (const phase of [0, Math.PI]) {
+          ctx.strokeStyle = phase === 0 ? '#E6FFF1' : '#00E5FF';
+          ctx.lineWidth = phase === 0 ? 2 : 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 12; i++) {
+            const py = y1 + ((y2 - y1) * i) / 12;
+            const amp = i === 0 || i === 12 ? 0 : Math.sin(time * 16 + i * 1.1 + phase) * 5.5;
+            const px = x + amp;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
         }
-        ctx.stroke();
 
         // Harmonic terminal pulse rings
         const ringR = 14 + Math.sin(time * 6) * 2.5;
