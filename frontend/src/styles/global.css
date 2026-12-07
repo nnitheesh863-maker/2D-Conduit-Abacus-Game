@@ -125,7 +125,7 @@ body {
 input:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.22);
+  box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.28), 0 0 18px rgba(168, 85, 247, 0.3);
 }
 
 .btn-primary {
