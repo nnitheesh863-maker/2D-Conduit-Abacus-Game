@@ -28,7 +28,9 @@ export class GameHUD {
     const sectorBox = createEl('div', { className: 'hud-sector' });
     this.refs.sectorCode = createEl('span', { className: 'hud-sector-code', text: 'SECTOR 01' });
     this.refs.sectorName = createEl('span', { className: 'hud-sector-name', text: 'First Spark' });
-    sectorBox.append(this.refs.sectorCode, this.refs.sectorName);
+    this.refs.modeBadge = createEl('span', { className: 'hud-mode-badge', text: '3D CAVERN' });
+    this.refs.modeBadge.style.display = 'none';
+    sectorBox.append(this.refs.sectorCode, this.refs.sectorName, this.refs.modeBadge);
 
     const diffStat = createEl('div', { className: 'hud-stat' });
     diffStat.appendChild(createEl('span', { className: 'hud-stat-label', text: 'DIFFICULTY' }));
@@ -150,6 +152,9 @@ export class GameHUD {
     if (this.lastValues.difficulty !== snap.difficulty) {
       this.refs.difficulty.textContent = snap.difficulty;
       this.lastValues.difficulty = snap.difficulty;
+    }
+    if (this.refs.modeBadge) {
+      this.refs.modeBadge.style.display = snap.is3D ? 'inline-block' : 'none';
     }
 
     const formattedTime = formatTime(snap.timeRemaining);

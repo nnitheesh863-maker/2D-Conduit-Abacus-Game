@@ -36,6 +36,19 @@
   font-weight: 700;
 }
 
+.hud-mode-badge {
+  margin-top: 2px;
+  padding: 1px 6px;
+  width: fit-content;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+  border: 1px solid rgba(255, 181, 71, 0.45);
+  background: rgba(255, 181, 71, 0.12);
+}
+
 .hud-stat {
   display: flex;
   flex-direction: column;

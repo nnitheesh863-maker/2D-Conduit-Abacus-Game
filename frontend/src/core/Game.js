@@ -537,6 +537,7 @@ export class Game {
       levelCode: def?.code || 'SECTOR 01',
       levelName: def?.name || 'First Spark',
       difficulty: def?.difficulty || 'Easy',
+      is3D: Boolean(def?.is3D),
       timeRemaining: this.timeRemaining,
       elapsedSeconds: this.elapsedSeconds,
       energy: this.energy,

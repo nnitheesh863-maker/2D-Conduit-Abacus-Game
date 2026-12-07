@@ -126,6 +126,20 @@ export class LoadingScreen {
       const botCenter = drawRingAssembly(0.95, 0.98, tiltX, -rotY * 0.5, false);
       const topCenter = drawRingAssembly(-0.95, 0.92, tiltX, rotY * 0.6, true);
 
+      if (gearMode) {
+        ctx.save();
+        ctx.translate(size * 0.5, size * 0.5);
+        ctx.rotate(t * 0.65);
+        ctx.scale(1, 0.36);
+        ctx.beginPath();
+        ctx.arc(0, 0, 108, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 181, 71, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Vertical electric-cyan plasma containment beam between top & bottom emitter rings
       ctx.save();
       const beamGrad = ctx.createLinearGradient(topCenter.x, topCenter.y, botCenter.x, botCenter.y);
