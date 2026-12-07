@@ -31,7 +31,12 @@ export class BackgroundRenderer {
     width,
     height,
     time,
-    { pointerOffset = { x: 0, y: 0 }, reactorLit = 0, themeAccent = GAME_CONFIG.COLORS.CYAN } = {}
+    {
+      pointerOffset = { x: 0, y: 0 },
+      reactorLit = 0,
+      themeAccent = GAME_CONFIG.COLORS.CYAN,
+      environmentTheme = 'lab',
+    } = {}
   ) {
     // Base deep midnight navy & slate backdrop
     const bgGrad = ctx.createRadialGradient(
@@ -101,6 +106,10 @@ export class BackgroundRenderer {
 
     // Live animated vertical plasma beam overlays matching the 3 containment pylons
     this._drawLivePylonBeams(ctx, width, height, time, pointerOffset, reactorLit);
+
+    if (environmentTheme === 'gear') {
+      this._drawMechanicalGears(ctx, width, height, time, pointerOffset);
+    }
 
     // Subtle substation telemetry perimeter & beacons
     ctx.save();
@@ -175,6 +184,62 @@ export class BackgroundRenderer {
       beam.addColorStop(1, 'rgba(0, 229, 255, 0)');
       ctx.fillStyle = beam;
       ctx.fillRect(x - 16, topY, 32, botY - topY);
+    }
+    ctx.restore();
+  }
+
+  _drawMechanicalGears(ctx, width, height, time, pointerOffset) {
+    const px = pointerOffset.x * -16;
+    const py = pointerOffset.y * -10;
+    const gears = [
+      { x: width * 0.08 + px, y: height * 0.72 + py, r: 92, teeth: 16, speed: 0.22 },
+      { x: width * 0.16 + px, y: height * 0.56 + py, r: 58, teeth: 12, speed: -0.35 },
+      { x: width * 0.92 + px, y: height * 0.76 + py, r: 104, teeth: 18, speed: -0.18 },
+      { x: width * 0.84 + px, y: height * 0.58 + py, r: 62, teeth: 12, speed: 0.3 },
+    ];
+
+    ctx.save();
+    for (const g of gears) {
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(time * g.speed);
+      ctx.globalAlpha = 0.42;
+
+      // Outer toothed rim
+      ctx.beginPath();
+      for (let i = 0; i < g.teeth; i++) {
+        const a0 = (Math.PI * 2 * i) / g.teeth;
+        const a1 = a0 + (Math.PI * 2) / (g.teeth * 4);
+        const a2 = a0 + (Math.PI * 2) / (g.teeth * 2);
+        const a3 = a0 + (Math.PI * 6) / (g.teeth * 4);
+        const rIn = g.r * 0.85;
+        const rOut = g.r;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+        else ctx.lineTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+        ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+        ctx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+        ctx.lineTo(Math.cos(a3) * rIn, Math.sin(a3) * rIn);
+      }
+      ctx.closePath();
+
+      const rimGrad = ctx.createRadialGradient(-g.r * 0.25, -g.r * 0.25, g.r * 0.2, 0, 0, g.r);
+      rimGrad.addColorStop(0, '#5A6982');
+      rimGrad.addColorStop(0.6, '#273142');
+      rimGrad.addColorStop(1, '#121824');
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 181, 71, 0.32)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Inner hub & spokes
+      ctx.beginPath();
+      ctx.arc(0, 0, g.r * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = '#0D1422';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
   }
