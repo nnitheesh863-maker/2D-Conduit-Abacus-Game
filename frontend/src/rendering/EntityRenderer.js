@@ -213,15 +213,21 @@ export class EntityRenderer {
         ctx.lineTo(obs.x - 4, obs.y + 10);
         ctx.stroke();
       } else {
-        // Moving arc damper drone
+        // Moving arc damper drone with counter-rotating blades & plasma aura
         const r = obs.radius || 17;
         const pulse = 0.75 + 0.25 * Math.sin(time * 6);
         ctx.shadowColor = GAME_CONFIG.COLORS.MAGENTA;
-        ctx.shadowBlur = 14 * pulse;
+        ctx.shadowBlur = 16 * pulse;
+
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, r + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(240, 68, 200, ${0.28 * pulse})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
 
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI / 3) * i + time * 1.4;
+          const ang = (Math.PI / 3) * i + time * 1.8;
           const px = obs.x + Math.cos(ang) * r;
           const py = obs.y + Math.sin(ang) * r;
           if (i === 0) ctx.moveTo(px, py);
@@ -234,9 +240,20 @@ export class EntityRenderer {
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = GAME_CONFIG.COLORS.AMBER;
+        // Inner counter-rotating cross blades
+        ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.lineWidth = 1.8;
+        for (let k = 0; k < 2; k++) {
+          const a = time * -3.2 + (k * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(obs.x - Math.cos(a) * r * 0.65, obs.y - Math.sin(a) * r * 0.65);
+          ctx.lineTo(obs.x + Math.cos(a) * r * 0.65, obs.y + Math.sin(a) * r * 0.65);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(obs.x, obs.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(obs.x, obs.y, 4, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
