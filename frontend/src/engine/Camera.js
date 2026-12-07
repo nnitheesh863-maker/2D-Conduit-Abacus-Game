@@ -6,8 +6,15 @@ export class Camera {
     this.shakeDecay = 10;
     this.offsetX = 0;
     this.offsetY = 0;
+    this.tiltX = 0;
+    this.tiltY = 0;
     this.flashAlpha = 0;
     this.flashColor = '#F044C8';
+  }
+
+  setPointerTilt(nx = 0, ny = 0) {
+    this.targetTiltX = nx * 5;
+    this.targetTiltY = ny * 3.5;
   }
 
   shake(intensity = 8) {
@@ -39,5 +46,7 @@ export class Camera {
     }
 
     this.flashAlpha = damp(this.flashAlpha, 0, 7, dt);
+    this.tiltX = damp(this.tiltX, this.targetTiltX || 0, 6, dt);
+    this.tiltY = damp(this.tiltY, this.targetTiltY || 0, 6, dt);
   }
 }

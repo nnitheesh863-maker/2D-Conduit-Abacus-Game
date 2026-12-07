@@ -35,7 +35,9 @@ export class Renderer {
 
     ctx.save();
     if (this.camera) {
-      ctx.translate(this.camera.offsetX, this.camera.offsetY);
+      const swayX = scene.is3D && !scene.reducedMotion ? this.camera.tiltX : 0;
+      const swayY = scene.is3D && !scene.reducedMotion ? this.camera.tiltY : 0;
+      ctx.translate(this.camera.offsetX + swayX, this.camera.offsetY + swayY);
     }
 
     this.backgroundRenderer?.render(ctx, width, height, time, {
