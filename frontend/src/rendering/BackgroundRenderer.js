@@ -131,6 +131,33 @@ export class BackgroundRenderer {
     const margin = Math.min(width, height) * 0.055;
     ctx.strokeRect(margin, margin, width - margin * 2, height - margin * 2);
 
+    // Animated perimeter circuit telemetry pulse dot
+    const perim = (width - margin * 2) * 2 + (height - margin * 2) * 2;
+    const dist = ((time * 220) % perim + perim) % perim;
+    const bw = width - margin * 2;
+    const bh = height - margin * 2;
+    let px = margin;
+    let py = margin;
+    if (dist < bw) {
+      px = margin + dist;
+    } else if (dist < bw + bh) {
+      px = margin + bw;
+      py = margin + (dist - bw);
+    } else if (dist < bw * 2 + bh) {
+      px = margin + bw - (dist - bw - bh);
+      py = margin + bh;
+    } else {
+      py = margin + bh - (dist - bw * 2 - bh);
+    }
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = GAME_CONFIG.COLORS.CYAN;
+    ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
     // Floating atmospheric plasma motes
     for (const mote of this.motes) {
       ctx.fillStyle = mote.hue;
