@@ -9,8 +9,9 @@ import { Level2 } from '../levels/Level2.js';
 import { Level3 } from '../levels/Level3.js';
 import { Level4 } from '../levels/Level4.js';
 import { Level5 } from '../levels/Level5.js';
+import { Level6 } from '../levels/Level6.js';
 
-const LEVELS = [Level1, Level2, Level3, Level4, Level5];
+const LEVELS = [Level1, Level2, Level3, Level4, Level5, Level6];
 
 export class LevelManager {
   constructor(difficultyManager = null) {
