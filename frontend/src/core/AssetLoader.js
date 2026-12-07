@@ -15,11 +15,19 @@ export class AssetLoader {
         ([key, src]) =>
           new Promise((resolve) => {
             const img = new Image();
+            let retried = false;
             img.onload = () => {
               this.images.set(key, img);
               resolve();
             };
-            img.onerror = () => resolve();
+            img.onerror = () => {
+              if (!retried && src.startsWith('/assets/')) {
+                retried = true;
+                img.src = `./public${src}`;
+                return;
+              }
+              resolve();
+            };
             img.src = src;
           })
       )

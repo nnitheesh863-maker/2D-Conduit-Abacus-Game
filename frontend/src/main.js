@@ -1,12 +1,3 @@
-import './styles/reset.css';
-import './styles/variables.css';
-import './styles/global.css';
-import './styles/animations.css';
-import './styles/menu.css';
-import './styles/game.css';
-import './styles/hud.css';
-import './styles/responsive.css';
-
 import { AssetLoader } from './core/AssetLoader.js';
 import { AudioManager } from './core/AudioManager.js';
 import { EventBus } from './core/EventBus.js';

@@ -1,4 +1,3 @@
-import { io } from 'socket.io-client';
 import { EVENTS } from '../utils/constants.js';
 
 const SOCKET_URL = (import.meta.env?.VITE_SOCKET_URL || '').replace(/\/+$/, '');
@@ -12,7 +11,7 @@ export class SocketService {
     this.callsign = 'OP-GUEST';
   }
 
-  connect(callsign) {
+  async connect(callsign) {
     this.callsign = callsign || this.callsign;
     if (!this.url) {
       this.connected = false;
@@ -20,6 +19,7 @@ export class SocketService {
     }
 
     try {
+      const { io } = await import('socket.io-client');
       this.socket = io(this.url, {
         auth: { callsign: this.callsign },
         reconnection: true,
