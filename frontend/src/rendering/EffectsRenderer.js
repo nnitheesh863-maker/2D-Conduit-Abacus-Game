@@ -99,13 +99,21 @@ export class EffectsRenderer {
 
     ctx.save();
 
-    // Pulsing target socket halo
+    // Pulsing target socket double-halo
     const sonar = reducedMotion ? 0.5 : (time * 1.35) % 1;
     ctx.beginPath();
-    ctx.arc(targetX, y, 16 + sonar * 22, 0, Math.PI * 2);
+    ctx.arc(targetX, y, 16 + sonar * 24, 0, Math.PI * 2);
     ctx.strokeStyle = GAME_CONFIG.COLORS.BRIDGE;
-    ctx.globalAlpha = (1 - sonar) * 0.85;
-    ctx.lineWidth = 2.4;
+    ctx.globalAlpha = (1 - sonar) * 0.9;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    const sonar2 = reducedMotion ? 0.25 : (time * 1.35 + 0.5) % 1;
+    ctx.beginPath();
+    ctx.arc(targetX, y, 14 + sonar2 * 20, 0, Math.PI * 2);
+    ctx.strokeStyle = GAME_CONFIG.COLORS.CYAN;
+    ctx.globalAlpha = (1 - sonar2) * 0.7;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     ctx.globalAlpha = 1;
