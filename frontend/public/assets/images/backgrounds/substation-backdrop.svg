@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="coreGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#1A3263" stop-opacity="0.7" />
+      <stop offset="60%" stop-color="#0B1326" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="1" />
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#coreGlow)" />
+  <g stroke="#1D3361" stroke-width="2" fill="none" opacity="0.55">
+    <path d="M0 180 H320 L400 260 H740" />
+    <path d="M1920 210 H1560 L1470 300 H1160" />
+    <path d="M0 890 H380 L470 790 H820" />
+    <path d="M1920 860 H1520 L1430 760 H1090" />
+  </g>
+</svg>
