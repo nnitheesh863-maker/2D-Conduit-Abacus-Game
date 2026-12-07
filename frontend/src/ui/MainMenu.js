@@ -216,7 +216,7 @@ export class MainMenu {
       {
         kind: 'pylon',
         code: 'MODEL 01',
-        title: 'Plasma Pylon',
+        title: 'Vortex Portal',
         tone: 'is-cyan',
         onClick: () => this.onStart(1),
       },

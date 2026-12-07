@@ -68,11 +68,11 @@ export class LandingModels3D {
 
   _renderModel(inst, baseTime) {
     const { ctx, size, kind, hoverBoost } = inst;
-    const t = baseTime * (hoverBoost ? 1.55 : 1);
+    const t = baseTime * (hoverBoost ? 1.65 : 1);
     ctx.clearRect(0, 0, size, size);
 
     if (kind === 'pylon') {
-      this._drawPylonModel(ctx, size, t);
+      this._drawVortexPortalModel(ctx, size, t);
     } else if (kind === 'polarity') {
       this._drawPolarityModel(ctx, size, t);
     } else {
@@ -80,61 +80,76 @@ export class LandingModels3D {
     }
   }
 
-  _drawPylonModel(ctx, size, t) {
-    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 56);
-    halo.addColorStop(0, 'rgba(0, 229, 255, 0.42)');
-    halo.addColorStop(0.6, 'rgba(52, 120, 255, 0.16)');
+  _drawVortexPortalModel(ctx, size, t) {
+    // Blazing violet-magenta-cyan 3D vortex reactor ring + electric beam
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 60);
+    halo.addColorStop(0, 'rgba(255, 224, 175, 0.92)');
+    halo.addColorStop(0.28, 'rgba(240, 68, 200, 0.72)');
+    halo.addColorStop(0.58, 'rgba(168, 85, 247, 0.42)');
     halo.addColorStop(1, 'rgba(8, 13, 27, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, size, size);
 
-    const segs = 10;
-    const drawRing = (yOff, rad, rot) => {
+    // 3D tilted concentric portal rings
+    for (let r = 0; r < 2; r++) {
+      const segs = 14;
       const pts = [];
+      const rad = r === 0 ? 0.94 : 0.68;
+      const rot = t * (r === 0 ? 0.85 : -1.25);
       for (let i = 0; i < segs; i++) {
-        const a = (Math.PI * 2 * i) / segs;
-        pts.push(this._project(Math.cos(a) * rad, yOff, Math.sin(a) * rad, 0.34, rot, size, 52));
+        const a = (Math.PI * 2 * i) / segs + rot;
+        pts.push(this._project(Math.cos(a) * rad, Math.sin(a) * rad, 0, 0.36, -0.45, size, 58));
       }
       ctx.beginPath();
       pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.closePath();
-      ctx.fillStyle = 'rgba(20, 38, 78, 0.85)';
-      ctx.fill();
-      ctx.strokeStyle = GAME_CONFIG.COLORS.CYAN;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = r === 0 ? GAME_CONFIG.COLORS.VIOLET : GAME_CONFIG.COLORS.MAGENTA;
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = r === 0 ? 3.2 : 2.2;
       ctx.stroke();
-      return this._project(0, yOff, 0, 0.34, rot, size, 52);
-    };
+    }
 
-    const bot = drawRing(0.85, 0.92, -t * 0.8);
-    const top = drawRing(-0.85, 0.86, t * 1.1);
+    // Radial crackling plasma tendrils
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI * 2 * i) / 6 + t * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.5, size * 0.5);
+      const midX = size * 0.5 + Math.cos(ang + 0.25) * 24;
+      const midY = size * 0.5 + Math.sin(ang + 0.25) * 24;
+      const endX = size * 0.5 + Math.cos(ang) * 48;
+      const endY = size * 0.5 + Math.sin(ang) * 48;
+      ctx.lineTo(midX, midY);
+      ctx.lineTo(endX, endY);
+      ctx.strokeStyle = i % 2 === 0 ? '#FFB5F6' : GAME_CONFIG.COLORS.CYAN;
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
 
-    ctx.save();
+    // Piercing cyan-white diagonal lightning bolt
+    ctx.beginPath();
+    ctx.moveTo(size * 0.5, size * 0.5);
+    ctx.lineTo(size * 0.34, size * 0.44 + Math.sin(t * 24) * 4);
+    ctx.lineTo(size * 0.18, size * 0.36 - Math.cos(t * 20) * 4);
+    ctx.lineTo(6, size * 0.28);
+    ctx.strokeStyle = '#DFF8FF';
     ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
-    ctx.shadowBlur = 16;
-    ctx.strokeStyle = '#D9FAFF';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(top.x, top.y);
-    ctx.lineTo(bot.x, bot.y);
-    ctx.stroke();
-
-    // Orbiting energy ring
-    ctx.translate(size * 0.5, size * 0.5);
-    ctx.rotate(t * 0.7);
-    ctx.scale(1, 0.36);
-    ctx.beginPath();
-    ctx.arc(0, 0, 42, 0, Math.PI * 2);
-    ctx.strokeStyle = GAME_CONFIG.COLORS.PLASMA_BLUE;
-    ctx.lineWidth = 2;
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.restore();
   }
 
   _drawPolarityModel(ctx, size, t) {
-    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 56);
-    halo.addColorStop(0, 'rgba(102, 242, 163, 0.38)');
-    halo.addColorStop(0.6, 'rgba(168, 85, 247, 0.16)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 58);
+    halo.addColorStop(0, 'rgba(102, 242, 163, 0.55)');
+    halo.addColorStop(0.55, 'rgba(0, 229, 255, 0.28)');
     halo.addColorStop(1, 'rgba(8, 13, 27, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, size, size);
@@ -156,33 +171,40 @@ export class LandingModels3D {
       this._project(vx, vy, vz, 0.45 + Math.sin(t) * 0.2, t * 1.15, size, 52)
     );
 
-    ctx.save();
     ctx.shadowColor = GAME_CONFIG.COLORS.BRIDGE;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 18;
     for (const [a, b] of edges) {
       ctx.strokeStyle = GAME_CONFIG.COLORS.BRIDGE;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(proj[a].x, proj[a].y);
       ctx.lineTo(proj[b].x, proj[b].y);
       ctx.stroke();
     }
 
-    // Orbiting + and - spheres
+    ctx.globalCompositeOperation = 'source-over';
     for (const [ang, col, txt] of [
       [0, GAME_CONFIG.COLORS.POSITIVE, '+'],
       [Math.PI, GAME_CONFIG.COLORS.NEGATIVE, '-'],
     ]) {
-      const p = this._project(Math.cos(t * 1.9 + ang) * 0.85, Math.sin(t * 1.4 + ang) * 0.25, Math.sin(t * 1.9 + ang) * 0.85, 0.3, 0, size, 52);
-      const r = 10 * p.scale;
+      const p = this._project(
+        Math.cos(t * 1.9 + ang) * 0.85,
+        Math.sin(t * 1.4 + ang) * 0.25,
+        Math.sin(t * 1.9 + ang) * 0.85,
+        0.3,
+        0,
+        size,
+        52
+      );
+      const r = 10.5 * p.scale;
       ctx.fillStyle = col;
       ctx.shadowColor = col;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 16;
       ctx.beginPath();
       ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#EAF2FF';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.fillStyle = '#080D1B';
@@ -195,12 +217,15 @@ export class LandingModels3D {
   }
 
   _drawGearModel(ctx, size, t) {
-    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 56);
-    halo.addColorStop(0, 'rgba(255, 181, 71, 0.38)');
-    halo.addColorStop(0.6, 'rgba(240, 68, 200, 0.18)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, 58);
+    halo.addColorStop(0, 'rgba(255, 181, 71, 0.52)');
+    halo.addColorStop(0.55, 'rgba(240, 68, 200, 0.3)');
     halo.addColorStop(1, 'rgba(8, 13, 27, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
 
     const teeth = 12;
     const gearVerts = [];
@@ -217,31 +242,30 @@ export class LandingModels3D {
       this._project(gx, gy, -0.18, 0.38, t * 0.85, size, 52)
     );
 
-    ctx.save();
-    // Extruded 3D depth rim
     ctx.beginPath();
     back.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.closePath();
     ctx.fillStyle = '#2B1638';
     ctx.fill();
     ctx.strokeStyle = GAME_CONFIG.COLORS.MAGENTA;
-    ctx.lineWidth = 1.5;
+    ctx.shadowColor = GAME_CONFIG.COLORS.MAGENTA;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Front bevel face
     ctx.shadowColor = GAME_CONFIG.COLORS.AMBER;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 18;
     ctx.beginPath();
     front.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.closePath();
     const gGrad = ctx.createLinearGradient(20, 20, size - 20, size - 20);
-    gGrad.addColorStop(0, '#FFE1A6');
-    gGrad.addColorStop(0.5, '#FFB547');
-    gGrad.addColorStop(1, '#D9489B');
+    gGrad.addColorStop(0, '#FFF1C7');
+    gGrad.addColorStop(0.45, '#FFB547');
+    gGrad.addColorStop(1, '#F044C8');
     ctx.fillStyle = gGrad;
     ctx.fill();
-    ctx.strokeStyle = '#EAF2FF';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     const hub = this._project(0, 0, 0.2, 0.38, t * 0.85, size, 52);
