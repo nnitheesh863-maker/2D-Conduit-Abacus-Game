@@ -11,6 +11,7 @@ export class VictoryScreen {
     container.innerHTML = '';
     const backdrop = createEl('div', { className: 'menu-backdrop' });
     const isFinal = result.levelId >= 5;
+    const is3D = result.levelId === 6;
 
     const panel = createEl('section', {
       className: 'menu-panel',
@@ -21,7 +22,11 @@ export class VictoryScreen {
     header.appendChild(
       createEl('h2', {
         className: 'panel-title',
-        text: isFinal ? 'GRID RESTORED' : `Sector 0${result.levelId} Stabilized`,
+        text: is3D
+          ? '3D REACTOR STABILIZED'
+          : isFinal
+            ? 'GRID RESTORED'
+            : `Sector 0${result.levelId} Stabilized`,
       })
     );
     header.appendChild(
@@ -33,9 +38,11 @@ export class VictoryScreen {
 
     const msg = createEl('p', {
       className: 'menu-tagline',
-      text: isFinal
-        ? 'YOU HAVE MASTERED THE CONDUIT ABACUS. All substation relay trenches and central reactor cores are now online.'
-        : `${result.levelName} balanced cleanly. Energy bridges locked across all columns.`,
+      text: is3D
+        ? 'TURBINE CAVERN ONLINE. You balanced the 3D Gear Reactor under full plasma overdrive.'
+        : isFinal
+          ? 'YOU HAVE MASTERED THE CONDUIT ABACUS. All substation relay trenches and central reactor cores are now online.'
+          : `${result.levelName} balanced cleanly. Energy bridges locked across all columns.`,
     });
 
     const metrics = createEl('div', { className: 'result-metrics' });
@@ -76,10 +83,10 @@ export class VictoryScreen {
     actions.append(menuBtn, replayBtn);
 
     let primaryBtn = replayBtn;
-    if (!isFinal) {
+    if (result.levelId < 6) {
       const nextBtn = createEl('button', {
         className: 'btn btn-success',
-        text: `Next: Sector 0${result.levelId + 1}`,
+        text: result.levelId === 5 ? 'Enter 3D Gear Reactor' : `Next: Sector 0${result.levelId + 1}`,
         attrs: { type: 'button' },
       });
       nextBtn.addEventListener('click', () => this.onNextLevel(result.levelId + 1));
