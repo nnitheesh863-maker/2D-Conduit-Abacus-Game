@@ -40,6 +40,10 @@ export class SocketService {
         this.connected = false;
       });
 
+      this.socket.on('session:updated', (update) => {
+        this.activeParticipants = update?.participants?.length || 1;
+      });
+
       this.socket.on('progress:notification', (note) => {
         if (note?.callsign && note.callsign !== this.callsign) {
           this.eventBus?.emit(EVENTS.TOAST, {

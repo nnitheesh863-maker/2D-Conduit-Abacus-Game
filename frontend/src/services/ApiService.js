@@ -72,4 +72,15 @@ export class ApiService {
     const data = await this._request(`/api/leaderboard?limit=${encodeURIComponent(limit)}`);
     return data?.leaderboard || [];
   }
+
+  async createSession(levelId, callsign, token = null) {
+    if (!this.baseUrl) return null;
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const data = await this._request('/api/sessions', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ levelId, hostCallsign: callsign }),
+    });
+    return data?.session || null;
+  }
 }
