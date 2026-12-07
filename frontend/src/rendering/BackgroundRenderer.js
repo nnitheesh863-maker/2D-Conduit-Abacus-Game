@@ -277,6 +277,20 @@ export class BackgroundRenderer {
     ctx.lineWidth = 3.2;
     ctx.stroke();
 
+    // Orbiting swirling plasma embers around the 3D vortex aperture
+    for (let k = 0; k < 10; k++) {
+      const ang = time * (0.9 + (k % 3) * 0.25) + k * 0.628;
+      const dist = baseR * (0.55 + (k % 4) * 0.18);
+      const ex = cx + Math.cos(ang) * dist;
+      const ey = cy + Math.sin(ang) * dist;
+      ctx.fillStyle = k % 2 === 0 ? '#FFB5F6' : GAME_CONFIG.COLORS.CYAN;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
