@@ -68,7 +68,7 @@ export class EntityRenderer {
       const pulse = complete ? 0.85 + 0.15 * Math.sin(time * 4) : 1;
       ctx.globalAlpha = pulse;
       this._drawColumnBadge(ctx, col.x, botY - 16, colW, 28, {
-        label: `SUM ${col.currentSum}`,
+        label: complete ? `✓ ${col.currentSum}` : `SUM ${col.currentSum}`,
         active: complete,
         accent: complete
           ? GAME_CONFIG.COLORS.BRIDGE
