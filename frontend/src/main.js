@@ -383,7 +383,7 @@ export class ConduitAbacusApp {
     } else if (state === GAME_STATES.LEVEL_SELECT) {
       this.levelSelection.render(this.screenRoot, this.progress);
     } else if (state === GAME_STATES.PAUSED) {
-      this.pauseMenu.render(this.screenRoot, this.game.activeLevelDef);
+      this.pauseMenu.render(this.screenRoot, this.game.activeLevelDef, this.game.getSnapshot());
     } else if (state === GAME_STATES.LEVEL_COMPLETE || state === GAME_STATES.GAME_COMPLETE) {
       this.victoryScreen.render(this.screenRoot, payload);
     } else if (state === GAME_STATES.GAME_OVER) {

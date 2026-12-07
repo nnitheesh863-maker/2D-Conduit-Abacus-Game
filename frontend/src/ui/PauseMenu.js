@@ -1,4 +1,4 @@
-import { createEl } from '../utils/helpers.js';
+import { createEl, formatTime } from '../utils/helpers.js';
 
 export class PauseMenu {
   constructor({ onResume, onRestart, onSettings, onQuit }) {
@@ -8,7 +8,7 @@ export class PauseMenu {
     this.onQuit = onQuit;
   }
 
-  render(container, levelMeta) {
+  render(container, levelMeta, snapshot = null) {
     container.innerHTML = '';
     const backdrop = createEl('div', { className: 'menu-backdrop' });
     const panel = createEl('section', {
@@ -24,6 +24,21 @@ export class PauseMenu {
         text: levelMeta ? `${levelMeta.code}: ${levelMeta.name}` : '',
       })
     );
+
+    let metrics = null;
+    if (snapshot) {
+      metrics = createEl('div', { className: 'result-metrics' });
+      for (const [label, val] of [
+        ['COLUMNS', `${snapshot.columnsSolved}/${snapshot.totalColumns}`],
+        ['BRIDGES', `${snapshot.bridgesFormed}/${snapshot.totalBridges}`],
+        ['TIME LEFT', formatTime(snapshot.timeRemaining)],
+      ]) {
+        const box = createEl('div', { className: 'metric-box' });
+        box.appendChild(createEl('div', { className: 'metric-label', text: label }));
+        box.appendChild(createEl('div', { className: 'metric-value', text: val }));
+        metrics.appendChild(box);
+      }
+    }
 
     const nav = createEl('div', { className: 'menu-nav' });
     const resumeBtn = createEl('button', {
@@ -55,7 +70,11 @@ export class PauseMenu {
     quitBtn.addEventListener('click', () => this.onQuit());
 
     nav.append(resumeBtn, restartBtn, settingsBtn, quitBtn);
-    panel.append(header, nav);
+    if (metrics) {
+      panel.append(header, metrics, nav);
+    } else {
+      panel.append(header, nav);
+    }
     backdrop.appendChild(panel);
     container.appendChild(backdrop);
     resumeBtn.focus();
