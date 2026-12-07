@@ -11,21 +11,21 @@ export class EntityRenderer {
     const { x, y, width, height } = board;
 
     ctx.save();
-    // Recessed industrial substation rack with subtle violet/cyan depth
+    // Clean 3D Hi-Tech Titanium & Dark Gunmetal Chassis
     const frameGrad = ctx.createLinearGradient(x, y, x + width, y + height);
-    frameGrad.addColorStop(0, 'rgba(17, 29, 58, 0.94)');
-    frameGrad.addColorStop(0.5, 'rgba(10, 18, 38, 0.95)');
-    frameGrad.addColorStop(1, 'rgba(20, 22, 52, 0.94)');
+    frameGrad.addColorStop(0, 'rgba(22, 34, 64, 0.94)');
+    frameGrad.addColorStop(0.5, 'rgba(11, 19, 40, 0.95)');
+    frameGrad.addColorStop(1, 'rgba(24, 31, 62, 0.94)');
 
     this._roundRect(ctx, x, y, width, height, 16);
     ctx.fillStyle = frameGrad;
     ctx.fill();
 
     const borderGrad = ctx.createLinearGradient(x, y, x + width, y + height);
-    borderGrad.addColorStop(0, 'rgba(0, 229, 255, 0.5)');
-    borderGrad.addColorStop(0.5, 'rgba(52, 120, 255, 0.35)');
-    borderGrad.addColorStop(1, 'rgba(168, 85, 247, 0.5)');
-    ctx.lineWidth = 1.8;
+    borderGrad.addColorStop(0, 'rgba(218, 232, 255, 0.65)');
+    borderGrad.addColorStop(0.5, 'rgba(0, 229, 255, 0.72)');
+    borderGrad.addColorStop(1, 'rgba(168, 85, 247, 0.62)');
+    ctx.lineWidth = 2;
     ctx.strokeStyle = borderGrad;
     ctx.stroke();
 

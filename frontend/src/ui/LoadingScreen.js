@@ -7,9 +7,9 @@ export class LoadingScreen {
     this.timerId = null;
   }
 
-  _create3DOctagonCore(canvas) {
+  _create3DPlasmaPylon(canvas) {
     const ctx = canvas.getContext('2d');
-    const size = 260;
+    const size = 280;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;
@@ -17,193 +17,191 @@ export class LoadingScreen {
     canvas.style.height = `${size}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // 3D Octahedron + Cube hybrid reactor cage vertices
-    const phi = 1.618;
-    const rawVerts = [
-      [0, 1.25, 0],
-      [0, -1.25, 0],
-      [1.15, 0, 0],
-      [-1.15, 0, 0],
-      [0, 0, 1.15],
-      [0, 0, -1.15],
-      [0.75, 0.75, 0.75],
-      [-0.75, 0.75, 0.75],
-      [-0.75, -0.75, 0.75],
-      [0.75, -0.75, 0.75],
-      [0.75, 0.75, -0.75],
-      [-0.75, 0.75, -0.75],
-      [-0.75, -0.75, -0.75],
-      [0.75, -0.75, -0.75],
-    ];
+    // Build 3D emitter ring + pedestal ring + central geodesic energy core
+    const ringSegs = 12;
+    const ringVerts = [];
+    for (let i = 0; i < ringSegs; i++) {
+      const ang = (Math.PI * 2 * i) / ringSegs;
+      ringVerts.push([Math.cos(ang), Math.sin(ang)]);
+    }
 
-    const edges = [
+    const coreVerts = [
+      [0, 0.56, 0],
+      [0, -0.56, 0],
+      [0.52, 0, 0],
+      [-0.52, 0, 0],
+      [0, 0, 0.52],
+      [0, 0, -0.52],
+    ];
+    const coreEdges = [
       [0, 2], [0, 3], [0, 4], [0, 5],
       [1, 2], [1, 3], [1, 4], [1, 5],
       [2, 4], [4, 3], [3, 5], [5, 2],
-      [6, 7], [7, 8], [8, 9], [9, 6],
-      [10, 11], [11, 12], [12, 13], [13, 10],
-      [6, 10], [7, 11], [8, 12], [9, 13],
     ];
 
-    const nodes = [
-      { idx: 2, color: GAME_CONFIG.COLORS.POSITIVE, label: '+' },
-      { idx: 3, color: GAME_CONFIG.COLORS.NEGATIVE, label: '-' },
-      { idx: 4, color: GAME_CONFIG.COLORS.BRIDGE, label: '' },
-      { idx: 5, color: GAME_CONFIG.COLORS.VIOLET, label: '' },
-      { idx: 0, color: GAME_CONFIG.COLORS.CYAN, label: '' },
-      { idx: 1, color: GAME_CONFIG.COLORS.MAGENTA, label: '' },
-    ];
-
-    const project = (vx, vy, vz, ax, ay, az) => {
-      // Rotate Y
+    const project = (vx, vy, vz, ax, ay) => {
       const cy = Math.cos(ay);
       const sy = Math.sin(ay);
       const x1 = vx * cy - vz * sy;
       const z1 = vx * sy + vz * cy;
-      // Rotate X
+
       const cx = Math.cos(ax);
       const sx = Math.sin(ax);
       const y2 = vy * cx - z1 * sx;
       const z2 = vy * sx + z1 * cx;
-      // Rotate Z
-      const cz = Math.cos(az);
-      const sz = Math.sin(az);
-      const x3 = x1 * cz - y2 * sz;
-      const y3 = x1 * sz + y2 * cz;
 
-      const fov = 4.2;
-      const scale = fov / (fov + z2 + 2.2);
+      const fov = 4.6;
+      const scale = fov / (fov + z2 + 2.4);
       return {
-        x: size * 0.5 + x3 * 98 * scale,
-        y: size * 0.5 + y3 * 98 * scale,
+        x: size * 0.5 + x1 * 116 * scale,
+        y: size * 0.5 + y2 * 116 * scale,
         z: z2,
         scale,
       };
+    };
+
+    const drawRingAssembly = (yOffset, radius, tiltX, rotY, isTop) => {
+      const outer = ringVerts.map(([rx, rz]) =>
+        project(rx * radius, yOffset, rz * radius, tiltX, rotY)
+      );
+      const inner = ringVerts.map(([rx, rz]) =>
+        project(rx * radius * 0.72, yOffset + (isTop ? 0.08 : -0.08), rz * radius * 0.72, tiltX, rotY)
+      );
+
+      // Draw segmented titanium/gunmetal armor blocks depth-sorted
+      const blocks = [];
+      for (let i = 0; i < ringSegs; i++) {
+        const next = (i + 1) % ringSegs;
+        const depth = (outer[i].z + outer[next].z + inner[i].z + inner[next].z) * 0.25;
+        blocks.push({ i, next, depth });
+      }
+      blocks.sort((a, b) => b.depth - a.depth);
+
+      for (const b of blocks) {
+        ctx.beginPath();
+        ctx.moveTo(outer[b.i].x, outer[b.i].y);
+        ctx.lineTo(outer[b.next].x, outer[b.next].y);
+        ctx.lineTo(inner[b.next].x, inner[b.next].y);
+        ctx.lineTo(inner[b.i].x, inner[b.i].y);
+        ctx.closePath();
+
+        const isPanel = b.i % 2 === 0;
+        ctx.fillStyle = isPanel ? '#CBD8EC' : '#1B2845';
+        ctx.fill();
+        ctx.strokeStyle = isPanel ? '#6B86B8' : '#00E5FF';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+
+      // Glowing inner emitter lens
+      const center = project(0, yOffset + (isTop ? 0.06 : -0.06), 0, tiltX, rotY);
+      const glowR = radius * 68 * center.scale;
+      const lensGrad = ctx.createRadialGradient(center.x, center.y, 2, center.x, center.y, glowR);
+      lensGrad.addColorStop(0, 'rgba(234, 248, 255, 0.95)');
+      lensGrad.addColorStop(0.45, 'rgba(0, 229, 255, 0.65)');
+      lensGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      ctx.fillStyle = lensGrad;
+      ctx.beginPath();
+      ctx.ellipse(center.x, center.y, glowR, glowR * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      return center;
     };
 
     const drawFrame = (nowMs) => {
       const t = nowMs / 1000;
       ctx.clearRect(0, 0, size, size);
 
-      // Ambient radial plasma core behind 3D cage
-      const coreGrad = ctx.createRadialGradient(
-        size * 0.5,
-        size * 0.5,
-        6,
-        size * 0.5,
-        size * 0.5,
-        size * 0.44
-      );
-      coreGrad.addColorStop(0, 'rgba(0, 229, 255, 0.55)');
-      coreGrad.addColorStop(0.35, 'rgba(168, 85, 247, 0.28)');
-      coreGrad.addColorStop(0.7, 'rgba(240, 68, 200, 0.1)');
-      coreGrad.addColorStop(1, 'rgba(8, 13, 27, 0)');
-      ctx.fillStyle = coreGrad;
+      const tiltX = 0.26 + Math.sin(t * 0.8) * 0.05;
+      const rotY = t * 0.95;
+
+      // Background volumetric cyan chamber halo
+      const halo = ctx.createRadialGradient(size * 0.5, size * 0.5, 10, size * 0.5, size * 0.5, size * 0.46);
+      halo.addColorStop(0, 'rgba(0, 229, 255, 0.32)');
+      halo.addColorStop(0.55, 'rgba(52, 120, 255, 0.14)');
+      halo.addColorStop(1, 'rgba(8, 13, 27, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, size, size);
+
+      // Bottom pedestal & top emitter ring in 3D perspective
+      const botCenter = drawRingAssembly(0.95, 0.98, tiltX, -rotY * 0.5, false);
+      const topCenter = drawRingAssembly(-0.95, 0.92, tiltX, rotY * 0.6, true);
+
+      // Vertical electric-cyan plasma containment beam between top & bottom emitter rings
+      ctx.save();
+      const beamGrad = ctx.createLinearGradient(topCenter.x, topCenter.y, botCenter.x, botCenter.y);
+      beamGrad.addColorStop(0, 'rgba(0, 229, 255, 0.85)');
+      beamGrad.addColorStop(0.5, 'rgba(234, 248, 255, 0.95)');
+      beamGrad.addColorStop(1, 'rgba(0, 229, 255, 0.85)');
+
+      ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+      ctx.shadowBlur = 22;
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 10 + Math.sin(t * 14) * 2;
       ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.5, size * 0.45, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(topCenter.x, topCenter.y);
+      ctx.lineTo(botCenter.x, botCenter.y);
+      ctx.stroke();
 
-      // 3D Orbital Gyroscope Rings
-      for (let r = 0; r < 2; r++) {
-        ctx.save();
-        ctx.translate(size * 0.5, size * 0.5);
-        ctx.rotate(t * (r === 0 ? 0.6 : -0.45) + r * 0.8);
-        ctx.scale(1, 0.38 + r * 0.14);
-        ctx.beginPath();
-        ctx.arc(0, 0, 88 - r * 14, 0, Math.PI * 2);
-        ctx.strokeStyle = r === 0 ? 'rgba(0, 229, 255, 0.52)' : 'rgba(240, 68, 200, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.restore();
+      // Secondary jagged lightning filament wrapping the beam
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      const segs = 14;
+      for (let i = 0; i <= segs; i++) {
+        const ratio = i / segs;
+        const py = topCenter.y + (botCenter.y - topCenter.y) * ratio;
+        const jitter = i === 0 || i === segs ? 0 : Math.sin(t * 28 + i * 2.3) * 8;
+        const px = topCenter.x + (botCenter.x - topCenter.x) * ratio + jitter;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       }
+      ctx.stroke();
+      ctx.restore();
 
-      const ax = t * 0.72 + Math.sin(t * 0.8) * 0.2;
-      const ay = t * 1.15;
-      const az = t * 0.32 * (phi * 0.5);
-
-      const projected = rawVerts.map(([vx, vy, vz]) => project(vx, vy, vz, ax, ay, az));
-
-      // Depth-sorted edges
-      const sortedEdges = edges
-        .map(([a, b], idx) => ({
-          a: projected[a],
-          b: projected[b],
-          depth: (projected[a].z + projected[b].z) * 0.5,
-          isInner: idx >= 12,
-        }))
-        .sort((e1, e2) => e2.depth - e1.depth);
-
-      for (const edge of sortedEdges) {
-        const grad = ctx.createLinearGradient(edge.a.x, edge.a.y, edge.b.x, edge.b.y);
-        if (edge.isInner) {
-          grad.addColorStop(0, 'rgba(168, 85, 247, 0.78)');
-          grad.addColorStop(1, 'rgba(240, 68, 200, 0.78)');
-        } else {
-          grad.addColorStop(0, 'rgba(0, 229, 255, 0.9)');
-          grad.addColorStop(1, 'rgba(52, 120, 255, 0.75)');
-        }
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = edge.isInner ? 1.5 : 2.1;
+      // Spinning 3D geodesic containment sphere suspended inside the plasma beam
+      const projCore = coreVerts.map(([vx, vy, vz]) => project(vx, vy, vz, t * 1.1, t * 1.6));
+      ctx.save();
+      ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+      ctx.shadowBlur = 16;
+      for (const [a, b] of coreEdges) {
+        ctx.strokeStyle = 'rgba(216, 245, 255, 0.9)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(edge.a.x, edge.a.y);
-        ctx.lineTo(edge.b.x, edge.b.y);
+        ctx.moveTo(projCore[a].x, projCore[a].y);
+        ctx.lineTo(projCore[b].x, projCore[b].y);
         ctx.stroke();
       }
 
-      // Central glowing reactor heart
-      const heartPulse = 14 + Math.sin(t * 5) * 2.5;
-      const heartGrad = ctx.createRadialGradient(
-        size * 0.5 - 3,
-        size * 0.5 - 3,
-        2,
-        size * 0.5,
-        size * 0.5,
-        heartPulse
-      );
-      heartGrad.addColorStop(0, '#FFFFFF');
-      heartGrad.addColorStop(0.45, '#00E5FF');
-      heartGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
-      ctx.fillStyle = heartGrad;
-      ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.5, heartPulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Depth-sorted 3D polarity & relay nodes
-      const sortedNodes = nodes
-        .map((n) => ({ ...n, p: projected[n.idx] }))
-        .sort((n1, n2) => n2.p.z - n1.p.z);
-
-      for (const node of sortedNodes) {
-        const radius = (node.label ? 11 : 7) * node.p.scale;
-        ctx.save();
-        ctx.shadowColor = node.color;
-        ctx.shadowBlur = 14;
-        const nGrad = ctx.createRadialGradient(
-          node.p.x - radius * 0.3,
-          node.p.y - radius * 0.3,
-          1,
-          node.p.x,
-          node.p.y,
-          radius
+      // Orbiting 3D polarity beads (+ and -)
+      for (const [angOffset, color, sign] of [
+        [0, GAME_CONFIG.COLORS.POSITIVE, '+'],
+        [Math.PI, GAME_CONFIG.COLORS.NEGATIVE, '-'],
+      ]) {
+        const p = project(
+          Math.cos(t * 2.2 + angOffset) * 0.72,
+          Math.sin(t * 1.6 + angOffset) * 0.16,
+          Math.sin(t * 2.2 + angOffset) * 0.72,
+          tiltX,
+          0
         );
-        nGrad.addColorStop(0, '#FFFFFF');
-        nGrad.addColorStop(0.5, node.color);
-        nGrad.addColorStop(1, '#080D1B');
-        ctx.fillStyle = nGrad;
+        const r = 10.5 * p.scale;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
         ctx.beginPath();
-        ctx.arc(node.p.x, node.p.y, radius, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fill();
-
-        if (node.label) {
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#080D1B';
-          ctx.font = `700 ${Math.round(radius * 1.15)}px "JetBrains Mono", monospace`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(node.label, node.p.x, node.p.y + 0.5);
-        }
-        ctx.restore();
+        ctx.strokeStyle = '#EAF2FF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#080D1B';
+        ctx.font = `700 ${Math.round(r * 1.2)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sign, p.x, p.y + 0.5);
       }
+      ctx.restore();
 
       this.rafId = requestAnimationFrame(drawFrame);
     };
@@ -230,12 +228,12 @@ export class LoadingScreen {
     const stage = createEl('div', { className: 'intro-stage' });
     const canvas3d = createEl('canvas', {
       className: 'intro-3d-canvas',
-      attrs: { 'aria-label': '3D Substation Reactor Core Loading Animation' },
+      attrs: { 'aria-label': '3D Plasma Containment Pylon Loading Animation' },
     });
 
     const logoWrap = createEl('div', { className: 'intro-logo-wrap' });
     logoWrap.appendChild(
-      createEl('div', { className: 'intro-code', text: 'SUBSTATION RELAY // G1203' })
+      createEl('div', { className: 'intro-code', text: 'HI-TECH SUBSTATION // G1203' })
     );
     logoWrap.appendChild(createEl('h1', { className: 'intro-title', text: 'CONDUIT ABACUS' }));
     logoWrap.appendChild(
@@ -250,7 +248,7 @@ export class LoadingScreen {
     const fill = createEl('div', { className: 'intro-loader-fill' });
     const label = createEl('div', {
       className: 'intro-loader-label',
-      text: 'BOOTING 3D PLASMA CORE · 0%',
+      text: 'IGNITING 3D PLASMA PYLON · 0%',
     });
     track.appendChild(fill);
     loaderWrap.append(track, label);
@@ -271,7 +269,7 @@ export class LoadingScreen {
     skipBtn.addEventListener('click', finish);
     stage.append(canvas3d, logoWrap, loaderWrap, skipBtn);
     container.appendChild(stage);
-    this._create3DOctagonCore(canvas3d);
+    this._create3DPlasmaPylon(canvas3d);
     skipBtn.focus();
 
     this.timerId = setTimeout(finish, 2900);
@@ -286,7 +284,7 @@ export class LoadingScreen {
     const stage = createEl('div', { className: 'intro-stage' });
     const canvas3d = createEl('canvas', {
       className: 'intro-3d-canvas',
-      attrs: { 'aria-label': 'Loading Sector Core' },
+      attrs: { 'aria-label': 'Loading Sector Pylon Core' },
     });
 
     const logoWrap = createEl('div', { className: 'intro-logo-wrap is-instant' });
@@ -308,14 +306,14 @@ export class LoadingScreen {
     const fill = createEl('div', { className: 'intro-loader-fill is-fast' });
     const label = createEl('div', {
       className: 'intro-loader-label',
-      text: 'CALIBRATING CONDUITS & POLARITIES...',
+      text: 'CHARGING CONTAINMENT FIELD...',
     });
     track.appendChild(fill);
     loaderWrap.append(track, label);
 
     stage.append(canvas3d, logoWrap, loaderWrap);
     container.appendChild(stage);
-    this._create3DOctagonCore(canvas3d);
+    this._create3DPlasmaPylon(canvas3d);
 
     requestAnimationFrame(() => {
       fill.style.width = '100%';
@@ -325,7 +323,7 @@ export class LoadingScreen {
       this.stop();
       container.classList.add('is-hidden');
       onReady?.();
-    }, 760);
+    }, 780);
   }
 
   updateLoadProgress(ratio, loadedCount, totalCount) {
@@ -333,9 +331,9 @@ export class LoadingScreen {
     const pct = Math.min(100, Math.round(ratio * 100));
     this.loaderRefs.fill.style.width = `${pct}%`;
 
-    let phase = 'BOOTING 3D PLASMA CORE';
-    if (pct >= 35 && pct < 75) phase = 'CALIBRATING CONDUIT SHADERS';
-    else if (pct >= 75 && pct < 100) phase = 'SYNCHRONIZING POLARITY BRIDGES';
+    let phase = 'IGNITING 3D PLASMA PYLON';
+    if (pct >= 35 && pct < 75) phase = 'RENDERING 3D LAB ENVIRONMENT';
+    else if (pct >= 75 && pct < 100) phase = 'CALIBRATING POLARITY RINGS';
     else if (pct >= 100) phase = 'SUBSTATION G1203 ONLINE';
 
     this.loaderRefs.label.textContent = `${phase} (${loadedCount}/${totalCount}) · ${pct}%`;

@@ -3,6 +3,15 @@
   "version": "1.0.0",
   "assets": [
     {
+      "id": "lab-3d-substation",
+      "path": "frontend/public/assets/images/backgrounds/lab-3d-substation.jpg",
+      "kind": "raster-backdrop",
+      "dimensions": "16:9",
+      "source": "ai-generated (image-generator)",
+      "license": "project-owned",
+      "technical_checks_passed": true
+    },
+    {
       "id": "favicon",
       "path": "frontend/public/assets/favicon.svg",
       "kind": "svg-vector",
