@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="G1203: Conduit Abacus — A futuristic 2D electrical substation physics puzzle game. Slide plasma beads, balance column sums, and stabilize opposite-polarity bridges."
+    />
+    <title>G1203: Conduit Abacus</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <div id="canvas-stage" class="canvas-stage">
+        <canvas id="game-canvas" aria-label="Conduit Abacus Substation Puzzle Board"></canvas>
+      </div>
+
+      <div id="hud-root" class="hud-root" aria-hidden="true"></div>
+      <div id="screen-root" class="screen-root"></div>
+      <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Substation Initialization"></div>
+      <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
