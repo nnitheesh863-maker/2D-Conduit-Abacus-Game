@@ -323,6 +323,9 @@ export class ConduitAbacusApp {
     this.gameState.clearOverlays();
     this.audioManager?.startAmbience();
     const def = this.levelManager.getLevelDefinition(levelId);
+    if (def.is3D) {
+      this.audioManager?.playReactorIgnite();
+    }
     this.loadingScreen.playSectorTransition(this.introOverlay, def, () => {
       this.game.loadLevel(levelId);
       this.socketService?.joinSector(levelId, this.progress.callsign);

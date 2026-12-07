@@ -165,4 +165,9 @@ export class AudioManager {
     this._tone({ freq: 300, endFreq: 110, type: 'sawtooth', duration: 0.35, gainVal: 0.2 });
     this._tone({ freq: 220, endFreq: 75, type: 'sawtooth', duration: 0.42, gainVal: 0.18, delay: 0.14 });
   }
+
+  playReactorIgnite() {
+    this._tone({ freq: 92, endFreq: 184, type: 'sawtooth', duration: 0.28, gainVal: 0.16, delay: 0 });
+    this._tone({ freq: 368, endFreq: 740, type: 'triangle', duration: 0.26, gainVal: 0.14, delay: 0.08 });
+  }
 }
