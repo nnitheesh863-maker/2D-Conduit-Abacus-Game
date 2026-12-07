@@ -264,7 +264,11 @@ export class ConduitAbacusApp {
 
     this.eventBus.on(EVENTS.HUD_UPDATE, (snap) => {
       if (this.gameState.is(GAME_STATES.TUTORIAL) && this.settings.showHints && snap.tutorialHint) {
-        this.tutorialUI.showLiveHint(snap.tutorialHint);
+        this.tutorialUI.showLiveHint(
+          snap.tutorialHint,
+          this.game.tutorialStep,
+          this.game.activeLevelDef?.tutorialHints?.length || 4
+        );
       } else {
         this.tutorialUI.hideLiveHint();
       }

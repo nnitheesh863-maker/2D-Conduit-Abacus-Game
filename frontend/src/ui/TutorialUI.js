@@ -112,12 +112,14 @@ export class TutorialUI {
     backBtn.focus();
   }
 
-  showLiveHint(message) {
+  showLiveHint(message, stepIndex = 0, totalSteps = 4) {
     this.hideLiveHint();
     if (!message) return;
     const banner = createEl('div', { className: 'tutorial-banner' });
-    const prefix = createEl('strong', { text: 'RELAY GUIDE: ' });
-    banner.append(prefix, document.createTextNode(message));
+    const step = createEl('strong', {
+      text: `GUIDE ${Math.min(stepIndex + 1, totalSteps)}/${totalSteps}: `,
+    });
+    banner.append(step, document.createTextNode(message));
     document.body.appendChild(banner);
     this.bannerEl = banner;
   }
