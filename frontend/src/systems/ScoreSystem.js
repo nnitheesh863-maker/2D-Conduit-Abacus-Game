@@ -21,6 +21,12 @@ export class ScoreSystem {
       elapsedSeconds: Math.round(elapsedSeconds * 10) / 10,
       moves,
       remainingEnergy: Math.round(energy),
+      breakdown: {
+        base,
+        timeBonus,
+        energyBonus,
+        movePenalty,
+      },
     };
   }
 }

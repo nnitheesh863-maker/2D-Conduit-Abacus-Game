@@ -49,6 +49,15 @@ export class VictoryScreen {
     addMetric('TIME', formatTime(result.elapsedSeconds));
     addMetric('MOVES', result.moves);
 
+    let breakdownEl = null;
+    if (result.breakdown) {
+      const b = result.breakdown;
+      breakdownEl = createEl('p', {
+        className: 'menu-tagline mono',
+        text: `Base ${b.base} + Time ${b.timeBonus} + Energy ${b.energyBonus} - Overpar ${b.movePenalty}`,
+      });
+    }
+
     const actions = createEl('div', { className: 'action-row' });
     const menuBtn = createEl('button', {
       className: 'btn btn-ghost',
@@ -78,7 +87,11 @@ export class VictoryScreen {
       primaryBtn = nextBtn;
     }
 
-    panel.append(header, msg, metrics, actions);
+    if (breakdownEl) {
+      panel.append(header, msg, metrics, breakdownEl, actions);
+    } else {
+      panel.append(header, msg, metrics, actions);
+    }
     backdrop.appendChild(panel);
     container.appendChild(backdrop);
     primaryBtn.focus();
