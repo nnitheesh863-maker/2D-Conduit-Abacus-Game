@@ -1,0 +1,66 @@
+import { POLARITY } from '../utils/constants.js';
+
+export const Level3 = {
+  id: 3,
+  code: 'SECTOR 03',
+  name: 'Voltage Storm',
+  difficulty: 'Medium',
+  timeLimit: 135,
+  maxEnergy: 100,
+  moveEnergyCost: 1,
+  parMoves: 10,
+  conduitsCount: 3,
+  columns: [
+    { index: 0, targetSum: 6 },
+    { index: 1, targetSum: 5 },
+    { index: 2, targetSum: 9 },
+    { index: 3, targetSum: 3 },
+  ],
+  beads: [
+    { id: 'l3-b1', value: 4, polarity: POLARITY.POSITIVE, conduitIndex: 0, colIndex: 1 },
+    { id: 'l3-b2', value: 3, polarity: POLARITY.NEGATIVE, conduitIndex: 0, colIndex: 3 },
+    { id: 'l3-b3', value: 2, polarity: POLARITY.NEGATIVE, conduitIndex: 1, colIndex: 0 },
+    { id: 'l3-b4', value: 6, polarity: POLARITY.POSITIVE, conduitIndex: 1, colIndex: 1 },
+    { id: 'l3-b5', value: 1, polarity: POLARITY.POSITIVE, conduitIndex: 1, colIndex: 2 },
+    { id: 'l3-b6', value: 5, polarity: POLARITY.POSITIVE, conduitIndex: 2, colIndex: 0 },
+    { id: 'l3-b7', value: 2, polarity: POLARITY.NEGATIVE, conduitIndex: 2, colIndex: 2 },
+  ],
+  bridges: [
+    { id: 'l3-br1', colIndex: 0, conduitA: 0, conduitB: 1 },
+    { id: 'l3-br2', colIndex: 2, conduitA: 0, conduitB: 1 },
+    { id: 'l3-br3', colIndex: 3, conduitA: 1, conduitB: 2 },
+  ],
+  obstacles: [
+    {
+      id: 'l3-m1',
+      type: 'mover',
+      conduitIndex: 1,
+      startCol: 1,
+      endCol: 2,
+      speed: 1.15,
+      phase: 0,
+    },
+  ],
+  surges: [
+    {
+      id: 'l3-s1',
+      conduitIndex: 0,
+      startCol: 1,
+      endCol: 2,
+      warningDuration: 2.4,
+      activeDuration: 1.6,
+      cooldownDuration: 4.5,
+      initialDelay: 2.5,
+    },
+    {
+      id: 'l3-s2',
+      conduitIndex: 2,
+      startCol: 0,
+      endCol: 1,
+      warningDuration: 2.4,
+      activeDuration: 1.6,
+      cooldownDuration: 4.5,
+      initialDelay: 6.2,
+    },
+  ],
+};
