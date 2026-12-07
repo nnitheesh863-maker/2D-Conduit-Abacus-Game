@@ -5,6 +5,11 @@ import { Leaderboard } from '../src/models/Leaderboard.js';
 import { Player } from '../src/models/Player.js';
 import { PlayerProgress } from '../src/models/PlayerProgress.js';
 
+// Vercel Functions do not support persistent Socket.IO connections
+if (process.env.SOCKET_ENABLED === undefined) {
+  process.env.SOCKET_ENABLED = 'false';
+}
+
 const models = {
   Player,
   PlayerProgress,
