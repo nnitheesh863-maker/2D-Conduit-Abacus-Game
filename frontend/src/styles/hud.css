@@ -5,11 +5,11 @@
   gap: 12px;
   padding: 10px 16px;
   border-radius: var(--radius-md);
-  background: rgba(10, 17, 34, 0.86);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(8px);
+  background: linear-gradient(125deg, rgba(12, 22, 46, 0.9), rgba(16, 18, 42, 0.9));
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  backdrop-filter: blur(10px);
   pointer-events: auto;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 24px rgba(0, 229, 255, 0.1);
 }
 
 .hud-group {
@@ -93,7 +93,8 @@
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--plasma-blue), var(--cyan));
+  background: linear-gradient(90deg, var(--plasma-blue), var(--cyan), var(--violet));
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
   transition: width 180ms var(--ease-out), background-color 180ms ease;
 }
 
