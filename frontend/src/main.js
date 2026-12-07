@@ -108,9 +108,9 @@ export class ConduitAbacusApp {
     this._bindEvents();
 
     this.inputManager = new InputManager(this.canvas, {
-      onPointerDown: (pt) => {
+      onPointerDown: (pt, ev) => {
         this.audioManager?.unlock();
-        this.game.onPointerDown(pt);
+        this.game.onPointerDown(pt, ev);
       },
       onPointerMove: (pt) => this.game.onPointerMove(pt),
       onPointerHover: (pt) => this.game.onPointerHover(pt),

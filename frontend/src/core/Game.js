@@ -351,9 +351,10 @@ export class Game {
     );
   }
 
-  onPointerDown(pt) {
+  onPointerDown(pt, event = null) {
     if (!this.gameState.isPlaying() || this.levelFinished) return;
-    const hit = this._findBeadAt(pt);
+    const isTouch = event?.pointerType === 'touch';
+    const hit = this._findBeadAt(pt, isTouch ? 1.55 : 1.25);
     if (!hit) return;
 
     this.selectedBeadId = hit.id;
@@ -478,12 +479,12 @@ export class Game {
     return 'All relays aligned — hold steady!';
   }
 
-  _findBeadAt(pt) {
+  _findBeadAt(pt, hitMultiplier = 1.25) {
     for (let i = this.beads.length - 1; i >= 0; i--) {
       const b = this.beads[i];
       const dx = pt.x - b.x;
       const dy = pt.y - b.y;
-      const hitR = b.radius * 1.25;
+      const hitR = b.radius * hitMultiplier;
       if (dx * dx + dy * dy <= hitR * hitR) return b;
     }
     return null;
