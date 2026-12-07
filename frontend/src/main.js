@@ -26,6 +26,7 @@ import { ScoreSystem } from './systems/ScoreSystem.js';
 import { GameHUD } from './ui/GameHUD.js';
 import { GameOverScreen } from './ui/GameOverScreen.js';
 import { LevelSelection } from './ui/LevelSelection.js';
+import { LoadingScreen } from './ui/LoadingScreen.js';
 import { MainMenu } from './ui/MainMenu.js';
 import { PauseMenu } from './ui/PauseMenu.js';
 import { SettingsMenu } from './ui/SettingsMenu.js';
@@ -131,6 +132,7 @@ export class ConduitAbacusApp {
     });
     this.hud.setMuted(Boolean(this.settings.muted));
 
+    this.loadingScreen = new LoadingScreen();
     this.mainMenu = new MainMenu({
       onStart: (levelId) => {
         this.audioManager?.playClick();
@@ -156,6 +158,10 @@ export class ConduitAbacusApp {
       },
       onSkipIntro: () => {
         this.audioManager?.startAmbience();
+        if (!this.storage.hasSeenGuidelines()) {
+          this.storage.markGuidelinesSeen();
+          this.gameState.pushOverlay('HOW_TO_PLAY');
+        }
         this._renderScreen();
       },
     });
@@ -289,9 +295,16 @@ export class ConduitAbacusApp {
   }
 
   async start() {
-    this.finishIntro = this.mainMenu.playIntro(this.introOverlay);
+    this.finishIntro = this.loadingScreen.playBootSequence(this.introOverlay, () => {
+      this.audioManager?.startAmbience();
+      if (!this.storage.hasSeenGuidelines()) {
+        this.storage.markGuidelinesSeen();
+        this.gameState.pushOverlay('HOW_TO_PLAY');
+      }
+      this._renderScreen();
+    });
     await this.assetLoader.loadAll((ratio, done, total) => {
-      this.mainMenu.updateLoadProgress(ratio, done, total);
+      this.loadingScreen.updateLoadProgress(ratio, done, total);
     });
     this.game.resize();
     this.loop.start();
@@ -309,8 +322,11 @@ export class ConduitAbacusApp {
   startLevel(levelId) {
     this.gameState.clearOverlays();
     this.audioManager?.startAmbience();
-    this.game.loadLevel(levelId);
-    this.socketService?.joinSector(levelId, this.progress.callsign);
+    const def = this.levelManager.getLevelDefinition(levelId);
+    this.loadingScreen.playSectorTransition(this.introOverlay, def, () => {
+      this.game.loadLevel(levelId);
+      this.socketService?.joinSector(levelId, this.progress.callsign);
+    });
   }
 
   pauseGame() {

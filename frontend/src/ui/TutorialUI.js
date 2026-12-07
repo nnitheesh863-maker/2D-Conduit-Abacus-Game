@@ -159,14 +159,26 @@ export class TutorialUI {
     });
 
     const header = createEl('div', { className: 'panel-header' });
-    header.appendChild(createEl('h2', { className: 'panel-title', text: 'Visual Relay Guide' }));
+    header.appendChild(createEl('h2', { className: 'panel-title', text: 'Game Guidelines & Visual Guide' }));
     const backBtn = createEl('button', {
       className: 'btn btn-ghost',
-      text: 'Back to Menu',
+      text: 'Main Menu',
       attrs: { type: 'button' },
     });
     backBtn.addEventListener('click', () => this.onBack());
     header.appendChild(backBtn);
+
+    const guidelinesBanner = createEl('div', { className: 'guidelines-banner' });
+    for (const [title, desc] of [
+      ['GOAL', 'Balance every column sum (REQ) and ignite all opposite-polarity bridges before time or energy hits 0.'],
+      ['COLLISION', 'Beads slide only on their own horizontal conduit and cannot pass other beads or amber barriers.'],
+      ['CONTROLS', 'Drag with mouse/touch, or press Tab/Arrows/WASD to slide · M mute · H hint · R restart.'],
+    ]) {
+      const chip = createEl('div', { className: 'guideline-chip' });
+      chip.appendChild(createEl('strong', { text: title }));
+      chip.appendChild(document.createTextNode(desc));
+      guidelinesBanner.appendChild(chip);
+    }
 
     const steps = createEl('div', { className: 'tutorial-steps guide-grid' });
     const entries = [
@@ -209,7 +221,7 @@ export class TutorialUI {
     playBtn.addEventListener('click', () => this.onStartGuided?.());
     actions.append(playBtn);
 
-    panel.append(header, steps, actions);
+    panel.append(header, guidelinesBanner, steps, actions);
     backdrop.appendChild(panel);
     container.appendChild(backdrop);
     playBtn.focus();

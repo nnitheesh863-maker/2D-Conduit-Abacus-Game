@@ -102,4 +102,20 @@ export class StorageService {
     this.saveProgress(fresh);
     return fresh;
   }
+
+  hasSeenGuidelines() {
+    try {
+      return localStorage.getItem('conduit_abacus_guidelines_seen') === '1';
+    } catch {
+      return true;
+    }
+  }
+
+  markGuidelinesSeen() {
+    try {
+      localStorage.setItem('conduit_abacus_guidelines_seen', '1');
+    } catch {
+      // Ignore
+    }
+  }
 }
