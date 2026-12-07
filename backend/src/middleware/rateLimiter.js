@@ -11,3 +11,14 @@ export const apiLimiter = rateLimit({
     message: 'Too many requests from this client. Please retry shortly.',
   },
 });
+
+export const authLimiter = rateLimit({
+  windowMs: env.rateLimitWindowMs,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many authentication attempts. Please retry shortly.',
+  },
+});
