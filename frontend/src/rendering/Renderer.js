@@ -44,6 +44,7 @@ export class Renderer {
       pointerOffset: scene.pointerOffset,
       reactorLit: scene.reactorLit || 0,
       themeAccent: scene.themeAccent || GAME_CONFIG.COLORS.CYAN,
+      environmentTheme: scene.environmentTheme || 'lab',
     });
 
     if (scene.showBoard && scene.board) {

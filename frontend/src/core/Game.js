@@ -334,9 +334,13 @@ export class Game {
   }
 
   render(time) {
+    const def = this.activeLevelDef;
+    const isGearTheme = Boolean(def && (def.environmentTheme === 'gear' || def.id >= 4));
     this.renderer.render(
       {
         showBoard: !this.gameState.is(GAME_STATES.MENU),
+        is3D: Boolean(def?.is3D),
+        environmentTheme: isGearTheme ? 'gear' : 'lab',
         board: this.board,
         conduits: this.conduits,
         columns: this.columns,
@@ -398,6 +402,7 @@ export class Game {
       x: (pt.x / w - 0.5) * 2,
       y: (pt.y / h - 0.5) * 2,
     };
+    this.camera?.setPointerTilt(this.pointerOffset.x, this.pointerOffset.y);
     if (!this.gameState.isPlaying()) {
       this.hoveredBeadId = null;
       return;

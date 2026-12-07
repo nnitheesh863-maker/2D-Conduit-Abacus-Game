@@ -53,8 +53,9 @@ export class BackgroundRenderer {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Layer 0: 3D-rendered Hi-Tech Lab Substation image (if loaded)
-    const labImg = this.assetLoader?.get('lab3dBackdrop');
+    // Layer 0: 3D-rendered environment backdrop (Lab for Sectors 1-3, Gear Reactor for Sectors 4-6)
+    const backdropKey = environmentTheme === 'gear' ? 'gear3dBackdrop' : 'lab3dBackdrop';
+    const labImg = this.assetLoader?.get(backdropKey) || this.assetLoader?.get('lab3dBackdrop');
     if (labImg) {
       ctx.save();
       ctx.globalAlpha = 0.58 + reactorLit * 0.18;
