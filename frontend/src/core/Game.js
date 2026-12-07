@@ -115,10 +115,14 @@ export class Game {
       const conduit = this.conduits[bead.conduitIndex];
       bead.radius = this.board.beadRadius;
       bead.y = conduit.y;
+      const slotX = conduit.slotXPositions[bead.colIndex];
       if (!bead.isDragging) {
-        const slotX = conduit.slotXPositions[bead.colIndex];
         bead.x = slotX;
         bead.targetX = slotX;
+        bead.vx = 0;
+      } else {
+        bead.x = clamp(bead.x, conduit.minX, conduit.maxX);
+        bead.targetX = bead.x;
       }
     }
     for (const obs of this.obstacles) {

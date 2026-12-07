@@ -50,6 +50,16 @@
   }
 }
 
+@media (max-height: 560px) and (orientation: landscape) {
+  .hud-bar {
+    padding: 6px 10px;
+  }
+
+  .tutorial-banner {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .levels-grid {
     grid-template-columns: 1fr;
