@@ -29,7 +29,7 @@ export class LevelSelection {
     let focusTarget = null;
 
     for (const level of LEVEL_METADATA) {
-      const unlocked = level.id <= (progress.unlockedLevel || 1);
+      const unlocked = Boolean(level.is3D) || level.id <= (progress.unlockedLevel || 1);
       const record = progress.completedLevels?.[level.id];
 
       const card = createEl('button', {

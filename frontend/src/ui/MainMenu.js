@@ -136,8 +136,13 @@ export class MainMenu {
         action: () => this.onStart(unlockedLevel),
       },
       {
+        label: '3D Gear Reactor',
+        meta: 'Featured 3D Level',
+        action: () => this.onStart(6),
+      },
+      {
         label: 'Level Selection',
-        meta: `${unlockedLevel}/5 Unlocked`,
+        meta: `${unlockedLevel}/6 Sectors`,
         action: () => this.onLevelSelect(),
       },
       {
