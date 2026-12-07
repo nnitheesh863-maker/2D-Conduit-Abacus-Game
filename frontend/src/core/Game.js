@@ -46,6 +46,7 @@ export class Game {
     this.reducedMotion = false;
     this.levelFinished = false;
     this.tutorialStep = 0;
+    this.hintGuideTimer = 0;
   }
 
   computeBoardLayout(width, height, numColumns, numConduits) {
@@ -257,6 +258,9 @@ export class Game {
     this.camera?.update(dt, this.reducedMotion);
     this.animationManager?.update(dt);
     this.particleSystem?.update(dt);
+    if (this.hintGuideTimer > 0) {
+      this.hintGuideTimer = Math.max(0, this.hintGuideTimer - dt);
+    }
 
     if (!this.gameState.isPlaying() || !this.activeLevelDef || this.levelFinished) {
       return;
@@ -495,31 +499,75 @@ export class Game {
     return 'All relays aligned — hold steady!';
   }
 
-  getTutorialGuide() {
-    if (!this.activeLevelDef || this.activeLevelDef.id !== 1 || this.levelFinished) {
-      return null;
-    }
+  triggerHintGuide(duration = 6) {
+    this.hintGuideTimer = duration;
+    const guide = this.getNextBestMoveGuide();
+    return guide ? `${guide.label}` : this.getHintText();
+  }
 
-    const steps = [
-      { beadId: 'l1-b1', targetCol: 0, label: 'DRAG +2 LEFT → COL 01' },
-      { beadId: 'l1-b2', targetCol: 1, label: 'SLIDE -3 LEFT → COL 02' },
-      { beadId: 'l1-b4', targetCol: 2, label: 'SLIDE +4 RIGHT → COL 03' },
-    ];
+  getNextBestMoveGuide() {
+    if (!this.activeLevelDef || this.levelFinished) return null;
 
-    for (let i = 0; i < steps.length; i++) {
-      const step = steps[i];
-      const bead = this.beads.find((b) => b.id === step.beadId);
-      if (bead && bead.colIndex !== step.targetCol) {
-        this.tutorialStep = i;
+    // First look for a bead that can reach its exact targetCol immediately without blockage
+    for (let i = 0; i < this.beads.length; i++) {
+      const bead = this.beads[i];
+      if (bead.targetCol === null || bead.targetCol === undefined) continue;
+      if (bead.colIndex === bead.targetCol) continue;
+      const conduit = this.conduits[bead.conduitIndex];
+      if (!conduit) continue;
+
+      if (
+        this.physicsEngine?.canOccupySlot(bead, bead.targetCol, {
+          conduit,
+          beads: this.beads,
+          obstacles: this.obstacles,
+        })
+      ) {
+        const dirWord = bead.targetCol < bead.colIndex ? 'LEFT ←' : 'RIGHT →';
         return {
           stepIndex: i,
           bead,
-          targetCol: step.targetCol,
-          label: step.label,
+          targetCol: bead.targetCol,
+          label: `SLIDE ${bead.signedLabel} ${dirWord} COL 0${bead.targetCol + 1}`,
         };
       }
     }
 
+    // Fallback: partial step toward targetCol
+    for (let i = 0; i < this.beads.length; i++) {
+      const bead = this.beads[i];
+      if (bead.targetCol === null || bead.targetCol === undefined) continue;
+      if (bead.colIndex === bead.targetCol) continue;
+      const conduit = this.conduits[bead.conduitIndex];
+      if (!conduit) continue;
+      const stepCol = bead.colIndex + (bead.targetCol > bead.colIndex ? 1 : -1);
+      if (
+        this.physicsEngine?.canOccupySlot(bead, stepCol, {
+          conduit,
+          beads: this.beads,
+          obstacles: this.obstacles,
+        })
+      ) {
+        const dirWord = stepCol < bead.colIndex ? 'LEFT ←' : 'RIGHT →';
+        return {
+          stepIndex: i,
+          bead,
+          targetCol: stepCol,
+          label: `SLIDE ${bead.signedLabel} ${dirWord} COL 0${stepCol + 1}`,
+        };
+      }
+    }
+
+    return null;
+  }
+
+  getTutorialGuide() {
+    if (!this.activeLevelDef || this.levelFinished) {
+      return null;
+    }
+    if (this.activeLevelDef.id === 1 || this.hintGuideTimer > 0) {
+      return this.getNextBestMoveGuide();
+    }
     return null;
   }
 
