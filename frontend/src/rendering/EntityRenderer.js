@@ -411,9 +411,34 @@ export class EntityRenderer {
       ctx.fillStyle = 'rgba(4, 8, 18, 0.55)';
       ctx.fill();
 
-      // Outer energy aura
+      // Outer energy corona + stabilized rotating arc
       ctx.shadowColor = bead.isStabilized ? GAME_CONFIG.COLORS.BRIDGE : mainColor;
-      ctx.shadowBlur = bead.isDragging ? 24 : isSelected || isHovered ? 18 : 11;
+      ctx.shadowBlur = bead.isDragging ? 26 : isSelected || isHovered ? 20 : 14;
+
+      if (!reducedMotion) {
+        ctx.beginPath();
+        const coronaR = r + 3.5 + Math.sin(time * 4 + bead.phaseOffset) * 1.2;
+        ctx.arc(cx, cy, coronaR, 0, Math.PI * 2);
+        ctx.strokeStyle = bead.isStabilized
+          ? 'rgba(102, 242, 163, 0.48)'
+          : isPos
+            ? 'rgba(255, 107, 107, 0.34)'
+            : 'rgba(57, 217, 255, 0.34)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      if (bead.isStabilized && !reducedMotion) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(time * 1.8);
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 8, 0, Math.PI * 0.75);
+        ctx.strokeStyle = GAME_CONFIG.COLORS.BRIDGE;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
 
       if (isSelected || isHovered) {
         ctx.beginPath();
