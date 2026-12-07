@@ -540,15 +540,17 @@ export class EntityRenderer {
   }
 
   _roundRect(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w * 0.5, h * 0.5);
+    const safeW = Math.max(0, w);
+    const safeH = Math.max(0, h);
+    const rad = Math.max(0, Math.min(r, safeW * 0.5, safeH * 0.5));
     ctx.beginPath();
     ctx.moveTo(x + rad, y);
-    ctx.lineTo(x + w - rad, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-    ctx.lineTo(x + w, y + h - rad);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-    ctx.lineTo(x + rad, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x + safeW - rad, y);
+    ctx.quadraticCurveTo(x + safeW, y, x + safeW, y + rad);
+    ctx.lineTo(x + safeW, y + safeH - rad);
+    ctx.quadraticCurveTo(x + safeW, y + safeH, x + safeW - rad, y + safeH);
+    ctx.lineTo(x + rad, y + safeH);
+    ctx.quadraticCurveTo(x, y + safeH, x, y + safeH - rad);
     ctx.lineTo(x, y + rad);
     ctx.quadraticCurveTo(x, y, x + rad, y);
     ctx.closePath();

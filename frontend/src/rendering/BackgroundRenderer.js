@@ -121,6 +121,7 @@ export class BackgroundRenderer {
       this._drawMechanicalGears(ctx, width, height, time, pointerOffset);
       this._drawSteamAndBeacons(ctx, width, height, time);
     }
+    this._drawVolumetricLightShafts(ctx, width, height, time);
 
     // Subtle substation telemetry perimeter & beacons
     ctx.save();
