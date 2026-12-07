@@ -219,7 +219,14 @@ export class EntityRenderer {
         ctx.fillStyle = GAME_CONFIG.COLORS.AMBER;
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`SURGE ${surge.phaseRemaining.toFixed(1)}s`, x1 + w * 0.5, y - 8);
+        ctx.fillText(`SURGE ${surge.phaseRemaining.toFixed(1)}s`, x1 + w * 0.5, y - 10);
+
+        // Warning countdown progress bar
+        const warnPct = Math.max(0, Math.min(1, surge.phaseRemaining / Math.max(0.1, surge.warningDuration)));
+        ctx.fillStyle = 'rgba(255, 181, 71, 0.25)';
+        ctx.fillRect(x1 + 8, y + h + 4, w - 16, 3);
+        ctx.fillStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.fillRect(x1 + 8, y + h + 4, (w - 16) * warnPct, 3);
       } else if (surge.phase === SURGE_PHASE.ACTIVE) {
         ctx.shadowColor = GAME_CONFIG.COLORS.MAGENTA;
         ctx.shadowBlur = 22;
