@@ -290,15 +290,23 @@ export class EntityRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        // Inactive socket guide
-        ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
-        ctx.lineWidth = 1.5;
+        // Inactive socket guide with terminal nodes
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.25)';
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 6]);
         ctx.beginPath();
         ctx.moveTo(x, y1);
         ctx.lineTo(x, y2);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        for (const ty of [y1, y2]) {
+          ctx.beginPath();
+          ctx.arc(x, ty, 10, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(102, 242, 163, 0.35)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
