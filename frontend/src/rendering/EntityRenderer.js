@@ -280,6 +280,16 @@ export class EntityRenderer {
           else ctx.lineTo(px, py);
         }
         ctx.stroke();
+
+        // Harmonic terminal pulse rings
+        const ringR = 14 + Math.sin(time * 6) * 2.5;
+        ctx.strokeStyle = 'rgba(102, 242, 163, 0.45)';
+        ctx.lineWidth = 1.4;
+        for (const ty of [y1, y2]) {
+          ctx.beginPath();
+          ctx.arc(x, ty, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       } else if (bridge.isMismatch) {
         ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
         ctx.lineWidth = 2;
