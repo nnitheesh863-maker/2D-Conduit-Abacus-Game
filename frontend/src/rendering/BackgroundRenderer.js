@@ -253,6 +253,28 @@ export class BackgroundRenderer {
     ctx.restore();
   }
 
+  _drawVolumetricLightShafts(ctx, width, height, time) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const sway = Math.sin(time * 0.4 + i * 2.1) * 28;
+      const topX = width * (0.24 + i * 0.26) + sway;
+      const botX = topX + (i - 1) * 140;
+      const grad = ctx.createLinearGradient(topX, 0, botX, height);
+      grad.addColorStop(0, i === 1 ? 'rgba(0, 229, 255, 0.08)' : 'rgba(168, 85, 247, 0.06)');
+      grad.addColorStop(1, 'rgba(8, 13, 27, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(topX - 42, 0);
+      ctx.lineTo(topX + 42, 0);
+      ctx.lineTo(botX + 110, height);
+      ctx.lineTo(botX - 110, height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   _drawMechanicalGears(ctx, width, height, time, pointerOffset) {
     const px = pointerOffset.x * -16;
     const py = pointerOffset.y * -10;
