@@ -1,0 +1,60 @@
+{
+  "project": "G1203: Conduit Abacus",
+  "version": "1.0.0",
+  "assets": [
+    {
+      "id": "favicon",
+      "path": "frontend/public/assets/favicon.svg",
+      "kind": "svg-vector",
+      "dimensions": "64x64",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "substation-backdrop",
+      "path": "frontend/public/assets/images/backgrounds/substation-backdrop.svg",
+      "kind": "svg-vector",
+      "dimensions": "1920x1080",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "reactor-silhouette",
+      "path": "frontend/public/assets/images/environments/reactor-silhouette.svg",
+      "kind": "svg-vector",
+      "dimensions": "1200x700",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "polarity-positive-emblem",
+      "path": "frontend/public/assets/images/sprites/polarity-positive.svg",
+      "kind": "svg-vector",
+      "dimensions": "128x128",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "polarity-negative-emblem",
+      "path": "frontend/public/assets/images/sprites/polarity-negative.svg",
+      "kind": "svg-vector",
+      "dimensions": "128x128",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "hud-crest",
+      "path": "frontend/public/assets/images/ui/substation-crest.svg",
+      "kind": "svg-vector",
+      "dimensions": "128x128",
+      "source": "original-authored",
+      "license": "MIT",
+      "technical_checks_passed": true
+    }
+  ]
+}
