@@ -53,8 +53,13 @@ export class BackgroundRenderer {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Layer 0: 3D-rendered environment backdrop (Lab for Sectors 1-3, Gear Reactor for Sectors 4-6)
-    const backdropKey = environmentTheme === 'gear' ? 'gear3dBackdrop' : 'lab3dBackdrop';
+    // Layer 0: 3D-rendered environment backdrop (Vortex for Menu/Sector 5, Lab for Sectors 1-3, Gear for Sectors 4 & 6)
+    const backdropKey =
+      environmentTheme === 'vortex'
+        ? 'vortex3dBackdrop'
+        : environmentTheme === 'gear'
+          ? 'gear3dBackdrop'
+          : 'lab3dBackdrop';
     const labImg = this.assetLoader?.get(backdropKey) || this.assetLoader?.get('lab3dBackdrop');
     if (labImg) {
       ctx.save();
@@ -106,7 +111,11 @@ export class BackgroundRenderer {
     }
 
     // Live animated vertical plasma beam overlays matching the 3 containment pylons
-    this._drawLivePylonBeams(ctx, width, height, time, pointerOffset, reactorLit);
+    if (environmentTheme === 'vortex') {
+      this._drawLiveVortexGlow(ctx, width, height, time, pointerOffset);
+    } else {
+      this._drawLivePylonBeams(ctx, width, height, time, pointerOffset, reactorLit);
+    }
 
     if (environmentTheme === 'gear') {
       this._drawMechanicalGears(ctx, width, height, time, pointerOffset);
@@ -187,6 +196,60 @@ export class BackgroundRenderer {
       ctx.fillStyle = beam;
       ctx.fillRect(x - 16, topY, 32, botY - topY);
     }
+    ctx.restore();
+  }
+
+  _drawLiveVortexGlow(ctx, width, height, time, pointerOffset) {
+    const cx = width * 0.54 + pointerOffset.x * -10;
+    const cy = height * 0.49 + pointerOffset.y * -8;
+    const baseR = Math.min(width, height) * 0.28;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Pulsing golden-magenta-violet core bloom
+    const corePulse = 0.28 + 0.1 * Math.sin(time * 3.6);
+    const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.45);
+    core.addColorStop(0, `rgba(255, 224, 175, ${corePulse})`);
+    core.addColorStop(0.32, `rgba(240, 68, 200, ${corePulse * 0.85})`);
+    core.addColorStop(0.65, `rgba(168, 85, 247, ${corePulse * 0.55})`);
+    core.addColorStop(1, 'rgba(8, 13, 27, 0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating glowing 3D perspective energy rings
+    for (let r = 0; r < 2; r++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(time * (r === 0 ? 0.5 : -0.75));
+      ctx.scale(0.92, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * (0.72 + r * 0.28), 0, Math.PI * 2);
+      ctx.strokeStyle = r === 0 ? 'rgba(240, 68, 200, 0.38)' : 'rgba(0, 229, 255, 0.35)';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([28, 18]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Piercing electric-cyan lightning beam discharging left
+    ctx.beginPath();
+    const segs = 9;
+    for (let i = 0; i <= segs; i++) {
+      const ratio = i / segs;
+      const px = cx - cx * 1.02 * ratio;
+      const py = cy + (i === 0 ? 0 : Math.sin(time * 28 + i * 2.1) * 14 + ratio * 42);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+    ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+    ctx.shadowBlur = 22;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
     ctx.restore();
   }
 

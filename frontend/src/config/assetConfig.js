@@ -3,6 +3,7 @@ export const ASSET_BASE = IS_VITE ? '/assets' : './public/assets';
 
 export const ASSET_MANIFEST = {
   images: {
+    vortex3dBackdrop: `${ASSET_BASE}/images/backgrounds/vortex-portal-3d.jpg`,
     lab3dBackdrop: `${ASSET_BASE}/images/backgrounds/lab-3d-substation.jpg`,
     gear3dBackdrop: `${ASSET_BASE}/images/backgrounds/gear-reactor-3d.jpg`,
     substationBackdrop: `${ASSET_BASE}/images/backgrounds/substation-backdrop.svg`,

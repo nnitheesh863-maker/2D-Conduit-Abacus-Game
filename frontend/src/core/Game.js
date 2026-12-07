@@ -335,12 +335,18 @@ export class Game {
 
   render(time) {
     const def = this.activeLevelDef;
-    const isGearTheme = Boolean(def && (def.environmentTheme === 'gear' || def.id >= 4));
+    const isMenu = this.gameState.is(GAME_STATES.MENU);
+    let environmentTheme = 'lab';
+    if (isMenu || def?.id === 5) {
+      environmentTheme = 'vortex';
+    } else if (def && (def.environmentTheme === 'gear' || def.id === 4 || def.id === 6)) {
+      environmentTheme = 'gear';
+    }
     this.renderer.render(
       {
-        showBoard: !this.gameState.is(GAME_STATES.MENU),
+        showBoard: !isMenu,
         is3D: Boolean(def?.is3D),
-        environmentTheme: isGearTheme ? 'gear' : 'lab',
+        environmentTheme,
         board: this.board,
         conduits: this.conduits,
         columns: this.columns,

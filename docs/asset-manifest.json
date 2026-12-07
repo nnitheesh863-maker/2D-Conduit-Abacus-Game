@@ -3,6 +3,15 @@
   "version": "1.0.0",
   "assets": [
     {
+      "id": "vortex-portal-3d",
+      "path": "frontend/public/assets/images/backgrounds/vortex-portal-3d.jpg",
+      "kind": "raster-backdrop",
+      "dimensions": "16:9",
+      "source": "ai-generated (image-generator)",
+      "license": "project-owned",
+      "technical_checks_passed": true
+    },
+    {
       "id": "gear-reactor-3d",
       "path": "frontend/public/assets/images/backgrounds/gear-reactor-3d.jpg",
       "kind": "raster-backdrop",
