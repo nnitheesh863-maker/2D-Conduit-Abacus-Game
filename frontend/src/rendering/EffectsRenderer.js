@@ -7,6 +7,7 @@ export class EffectsRenderer {
     }
     this._drawConduitEnergyPackets(ctx, scene, time);
     this._drawParticles(ctx, scene.particles);
+    this._drawRings(ctx, scene.rings);
     if (scene.tutorialGuide) {
       this._drawGuideArrow(ctx, scene.tutorialGuide, scene.conduits, time, scene.reducedMotion);
     }
@@ -199,6 +200,25 @@ export class EffectsRenderer {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (0.4 + alpha * 0.6), 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawRings(ctx, rings) {
+    if (!rings) return;
+    ctx.save();
+    for (let i = 0; i < rings.length; i++) {
+      const r = rings[i];
+      if (!r.active) continue;
+      const alpha = Math.max(0, r.life / r.maxLife);
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.shadowColor = r.color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2.4 * alpha + 0.6;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
