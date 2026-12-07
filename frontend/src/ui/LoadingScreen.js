@@ -7,7 +7,7 @@ export class LoadingScreen {
     this.timerId = null;
   }
 
-  _create3DPlasmaPylon(canvas) {
+  _create3DPlasmaPylon(canvas, { gearMode = false } = {}) {
     const ctx = canvas.getContext('2d');
     const size = 280;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -313,7 +313,7 @@ export class LoadingScreen {
 
     stage.append(canvas3d, logoWrap, loaderWrap);
     container.appendChild(stage);
-    this._create3DPlasmaPylon(canvas3d);
+    this._create3DPlasmaPylon(canvas3d, { gearMode: Boolean(levelMeta?.is3D) });
 
     requestAnimationFrame(() => {
       fill.style.width = '100%';
