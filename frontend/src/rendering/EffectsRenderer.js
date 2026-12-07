@@ -2,11 +2,41 @@ import { GAME_CONFIG } from '../config/gameConfig.js';
 
 export class EffectsRenderer {
   render(ctx, scene, time) {
+    if (scene.is3D && scene.board && !scene.reducedMotion) {
+      this._drawReactorLightning(ctx, scene.board, time);
+    }
     this._drawConduitEnergyPackets(ctx, scene, time);
     this._drawParticles(ctx, scene.particles);
     if (scene.tutorialGuide) {
       this._drawGuideArrow(ctx, scene.tutorialGuide, scene.conduits, time, scene.reducedMotion);
     }
+  }
+
+  _drawReactorLightning(ctx, board, time) {
+    ctx.save();
+    ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+    ctx.shadowBlur = 18;
+    const midY = board.y + board.height * 0.5;
+    for (const side of [-1, 1]) {
+      const startX = side === -1 ? board.x - 90 : board.x + board.width + 90;
+      const endX = side === -1 ? board.x + 8 : board.x + board.width - 8;
+      ctx.beginPath();
+      const segs = 7;
+      for (let i = 0; i <= segs; i++) {
+        const px = startX + ((endX - startX) * i) / segs;
+        const py = midY + (i === 0 || i === segs ? 0 : Math.sin(time * 26 + i * 2.7 + side) * 18);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(234, 248, 255, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   _drawConduitEnergyPackets(ctx, scene, time) {
