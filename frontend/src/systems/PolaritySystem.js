@@ -39,7 +39,9 @@ export class PolaritySystem {
             const cB = conduits?.[bridge.conduitB];
             if (cA && cB) {
               const bx = cA.slotXPositions[bridge.colIndex];
-              this.particleSystem?.burst(bx, (cA.y + cB.y) * 0.5, GAME_CONFIG.COLORS.BRIDGE, 16);
+              const by = (cA.y + cB.y) * 0.5;
+              this.particleSystem?.burst(bx, by, GAME_CONFIG.COLORS.BRIDGE, 18);
+              this.particleSystem?.spawnRing(bx, by, GAME_CONFIG.COLORS.BRIDGE, 78, 0.55);
             }
             this.eventBus?.emit(EVENTS.BRIDGE_FORMED, { bridge, beadA, beadB });
           }

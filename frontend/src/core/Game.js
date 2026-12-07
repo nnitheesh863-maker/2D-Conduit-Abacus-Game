@@ -363,6 +363,7 @@ export class Game {
         pointerOffset: this.pointerOffset,
         reactorLit: this.reactorLit,
         particles: this.particleSystem?.particles || [],
+        rings: this.particleSystem?.rings || [],
         tutorialGuide: this.getTutorialGuide(),
         reducedMotion: this.reducedMotion,
       },
@@ -474,7 +475,8 @@ export class Game {
     this.moves += 1;
     bead.scale = 1.14;
     this.audioManager?.playSnap();
-    this.particleSystem?.burst(bead.x, bead.y, GAME_CONFIG.COLORS.CYAN, 8);
+    this.particleSystem?.burst(bead.x, bead.y, GAME_CONFIG.COLORS.CYAN, 10);
+    this.particleSystem?.spawnRing(bead.x, bead.y, GAME_CONFIG.COLORS.CYAN, 52, 0.36);
     if (this.activeLevelDef.moveEnergyCost > 0) {
       this.energy = Math.max(0, this.energy - this.activeLevelDef.moveEnergyCost);
       if (this.energy <= 0) {
