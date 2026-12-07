@@ -441,6 +441,7 @@ export class Game {
 
   _recordValidMove(bead) {
     this.moves += 1;
+    bead.scale = 1.14;
     this.audioManager?.playSnap();
     this.particleSystem?.burst(bead.x, bead.y, GAME_CONFIG.COLORS.CYAN, 8);
     if (this.activeLevelDef.moveEnergyCost > 0) {

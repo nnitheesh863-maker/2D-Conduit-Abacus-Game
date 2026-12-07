@@ -67,6 +67,9 @@ export class PhysicsEngine {
         bead.x = bead.targetX;
         bead.vx = 0;
       }
+
+      // Smoothly settle visual scale back to 1.0
+      bead.scale += (1 - (bead.scale || 1)) * Math.min(1, dt * 14);
     }
   }
 }
