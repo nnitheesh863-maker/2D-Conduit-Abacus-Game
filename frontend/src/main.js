@@ -59,7 +59,7 @@ export class ConduitAbacusApp {
     this.physicsEngine = new PhysicsEngine(this.collisionSystem);
     this.particleSystem = new ParticleSystem();
     this.backgroundRenderer = new BackgroundRenderer(this.assetLoader);
-    this.entityRenderer = new EntityRenderer();
+    this.entityRenderer = new EntityRenderer(this.assetLoader);
     this.effectsRenderer = new EffectsRenderer();
     this.renderer = new Renderer(this.canvas, {
       backgroundRenderer: this.backgroundRenderer,
@@ -285,7 +285,10 @@ export class ConduitAbacusApp {
   }
 
   async start() {
-    await this.assetLoader.loadAll();
+    this.finishIntro = this.mainMenu.playIntro(this.introOverlay);
+    await this.assetLoader.loadAll((ratio, done, total) => {
+      this.mainMenu.updateLoadProgress(ratio, done, total);
+    });
     this.game.resize();
     this.loop.start();
 
@@ -297,8 +300,6 @@ export class ConduitAbacusApp {
     }).catch(() => {});
 
     this.socketService?.connect(this.progress.callsign);
-
-    this.finishIntro = this.mainMenu.playIntro(this.introOverlay);
   }
 
   startLevel(levelId) {

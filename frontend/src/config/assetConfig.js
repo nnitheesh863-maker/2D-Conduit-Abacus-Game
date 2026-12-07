@@ -5,8 +5,10 @@ export const ASSET_MANIFEST = {
   images: {
     substationBackdrop: `${ASSET_BASE}/images/backgrounds/substation-backdrop.svg`,
     reactorSilhouette: `${ASSET_BASE}/images/environments/reactor-silhouette.svg`,
+    relayFrame: `${ASSET_BASE}/images/environments/relay-frame.svg`,
     polarityPositive: `${ASSET_BASE}/images/sprites/polarity-positive.svg`,
     polarityNegative: `${ASSET_BASE}/images/sprites/polarity-negative.svg`,
+    surgeEmblem: `${ASSET_BASE}/images/sprites/surge-emblem.svg`,
     substationCrest: `${ASSET_BASE}/images/ui/substation-crest.svg`,
   },
 };

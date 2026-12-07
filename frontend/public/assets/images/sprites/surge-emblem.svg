@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="surgeCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF9BF0" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#F044C8" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#F044C8" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="64" cy="64" r="56" fill="url(#surgeCore)" />
+  <polygon points="72,18 36,68 62,68 54,110 92,58 66,58" fill="#FFB547" stroke="#EAF2FF" stroke-width="2.5" stroke-linejoin="round" />
+</svg>

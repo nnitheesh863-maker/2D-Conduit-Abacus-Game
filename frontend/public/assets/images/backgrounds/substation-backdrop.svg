@@ -1,16 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
   <defs>
-    <radialGradient id="coreGlow" cx="50%" cy="42%" r="55%">
-      <stop offset="0%" stop-color="#1A3263" stop-opacity="0.7" />
-      <stop offset="60%" stop-color="#0B1326" stop-opacity="0.9" />
+    <radialGradient id="subGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1D3E7A" stop-opacity="0.88" />
+      <stop offset="45%" stop-color="#112147" stop-opacity="0.92" />
       <stop offset="100%" stop-color="#080D1B" stop-opacity="1" />
     </radialGradient>
+    <radialGradient id="violetWash" cx="78%" cy="22%" r="38%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyanWash" cx="22%" cy="76%" r="40%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="traceGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.08" />
+      <stop offset="50%" stop-color="#3478FF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.12" />
+    </linearGradient>
   </defs>
-  <rect width="1920" height="1080" fill="url(#coreGlow)" />
-  <g stroke="#1D3361" stroke-width="2" fill="none" opacity="0.55">
-    <path d="M0 180 H320 L400 260 H740" />
-    <path d="M1920 210 H1560 L1470 300 H1160" />
-    <path d="M0 890 H380 L470 790 H820" />
-    <path d="M1920 860 H1520 L1430 760 H1090" />
+  <rect width="1920" height="1080" fill="url(#subGlow)" />
+  <rect width="1920" height="1080" fill="url(#violetWash)" />
+  <rect width="1920" height="1080" fill="url(#cyanWash)" />
+  <g stroke="url(#traceGrad)" stroke-width="2.5" fill="none">
+    <path d="M0 170 H340 L430 260 H790" />
+    <path d="M0 205 H300 L390 295 H740" />
+    <path d="M1920 190 H1560 L1470 280 H1130" />
+    <path d="M1920 225 H1600 L1510 315 H1180" />
+    <path d="M0 895 H370 L465 800 H840" />
+    <path d="M1920 870 H1540 L1445 775 H1080" />
+  </g>
+  <g fill="#00E5FF" fill-opacity="0.35">
+    <circle cx="790" cy="260" r="5" />
+    <circle cx="1130" cy="280" r="5" />
+    <circle cx="840" cy="800" r="5" />
+    <circle cx="1080" cy="775" r="5" />
   </g>
 </svg>

@@ -62,6 +62,17 @@ export class MainMenu {
       })
     );
 
+    const loaderWrap = createEl('div', { className: 'intro-loader' });
+    const track = createEl('div', { className: 'intro-loader-track' });
+    const fill = createEl('div', { className: 'intro-loader-fill' });
+    const label = createEl('div', {
+      className: 'intro-loader-label',
+      text: 'LOADING SUBSTATION GRAPHICS 0%',
+    });
+    track.appendChild(fill);
+    loaderWrap.append(track, label);
+    this.loaderRefs = { fill, label };
+
     const skipBtn = createEl('button', {
       className: 'btn btn-ghost intro-skip-btn',
       text: 'Skip Intro [Enter]',
@@ -78,12 +89,22 @@ export class MainMenu {
     };
 
     skipBtn.addEventListener('click', finishIntro);
-    stage.append(svg, logoWrap, skipBtn);
+    stage.append(svg, logoWrap, loaderWrap, skipBtn);
     container.appendChild(stage);
     skipBtn.focus();
 
     this.introTimer = setTimeout(finishIntro, 2400);
     return finishIntro;
+  }
+
+  updateLoadProgress(ratio, loadedCount, totalCount) {
+    if (!this.loaderRefs) return;
+    const pct = Math.min(100, Math.round(ratio * 100));
+    this.loaderRefs.fill.style.width = `${pct}%`;
+    this.loaderRefs.label.textContent =
+      pct >= 100
+        ? `GRAPHICS ONLINE (${loadedCount}/${totalCount}) · 100%`
+        : `LOADING SUBSTATION GRAPHICS (${loadedCount}/${totalCount}) · ${pct}%`;
   }
 
   render(container, { unlockedLevel, totalScore, onlineStatus, callsign }) {

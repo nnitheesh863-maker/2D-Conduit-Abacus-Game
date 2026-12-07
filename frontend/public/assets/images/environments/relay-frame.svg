@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
+  <defs>
+    <linearGradient id="bracketGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#3478FF" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+  <g stroke="url(#bracketGlow)" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M18 58 V18 H58" />
+    <path d="M942 18 H982 V58" />
+    <path d="M18 442 V482 H58" />
+    <path d="M942 482 H982 V442" />
+  </g>
+  <g stroke="#00E5FF" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+    <path d="M120 10 H310 L330 22 H670 L690 10 H880" />
+    <path d="M120 490 H310 L330 478 H670 L690 490 H880" />
+  </g>
+</svg>

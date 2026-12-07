@@ -2,28 +2,43 @@ import { GAME_CONFIG } from '../config/gameConfig.js';
 import { POLARITY, SURGE_PHASE } from '../utils/constants.js';
 
 export class EntityRenderer {
+  constructor(assetLoader = null) {
+    this.assetLoader = assetLoader;
+  }
+
   drawBoardChassis(ctx, board) {
     if (!board) return;
     const { x, y, width, height } = board;
 
     ctx.save();
-    // Recessed industrial substation rack
-    const frameGrad = ctx.createLinearGradient(x, y, x, y + height);
-    frameGrad.addColorStop(0, 'rgba(15, 25, 48, 0.92)');
-    frameGrad.addColorStop(0.5, 'rgba(10, 17, 34, 0.94)');
-    frameGrad.addColorStop(1, 'rgba(14, 23, 44, 0.92)');
+    // Recessed industrial substation rack with subtle violet/cyan depth
+    const frameGrad = ctx.createLinearGradient(x, y, x + width, y + height);
+    frameGrad.addColorStop(0, 'rgba(17, 29, 58, 0.94)');
+    frameGrad.addColorStop(0.5, 'rgba(10, 18, 38, 0.95)');
+    frameGrad.addColorStop(1, 'rgba(20, 22, 52, 0.94)');
 
     this._roundRect(ctx, x, y, width, height, 16);
     ctx.fillStyle = frameGrad;
     ctx.fill();
 
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
+    const borderGrad = ctx.createLinearGradient(x, y, x + width, y + height);
+    borderGrad.addColorStop(0, 'rgba(0, 229, 255, 0.5)');
+    borderGrad.addColorStop(0.5, 'rgba(52, 120, 255, 0.35)');
+    borderGrad.addColorStop(1, 'rgba(168, 85, 247, 0.5)');
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = borderGrad;
     ctx.stroke();
+
+    // Overlay SVG relay corner brackets & circuit traces
+    const relayFrame = this.assetLoader?.get('relayFrame');
+    if (relayFrame) {
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(relayFrame, x - 4, y - 4, width + 8, height + 8);
+    }
 
     // Inner metallic bevel
     this._roundRect(ctx, x + 6, y + 6, width - 12, height - 12, 12);
-    ctx.strokeStyle = 'rgba(234, 242, 255, 0.06)';
+    ctx.strokeStyle = 'rgba(234, 242, 255, 0.08)';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
@@ -111,12 +126,13 @@ export class EntityRenderer {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Inner plasma core rail
+      // Inner plasma core rail with multi-stop cyan/blue/violet luminance
       const railGrad = ctx.createLinearGradient(minX, y, maxX, y);
       const shift = (Math.sin(time * 2.2 + conduit.index) + 1) * 0.5;
-      railGrad.addColorStop(0, 'rgba(52, 120, 255, 0.45)');
-      railGrad.addColorStop(0.2 + shift * 0.6, 'rgba(0, 229, 255, 0.85)');
-      railGrad.addColorStop(1, 'rgba(52, 120, 255, 0.45)');
+      railGrad.addColorStop(0, 'rgba(52, 120, 255, 0.58)');
+      railGrad.addColorStop(0.2 + shift * 0.55, 'rgba(0, 229, 255, 0.95)');
+      railGrad.addColorStop(0.85, 'rgba(168, 85, 247, 0.72)');
+      railGrad.addColorStop(1, 'rgba(52, 120, 255, 0.58)');
 
       this._roundRect(ctx, minX - 6, y - 3, w + 12, 6, 3);
       ctx.fillStyle = railGrad;
@@ -249,6 +265,11 @@ export class EntityRenderer {
         ctx.strokeStyle = '#FFD1F6';
         ctx.lineWidth = 2.2;
         ctx.stroke();
+
+        const surgeImg = this.assetLoader?.get('surgeEmblem');
+        if (surgeImg) {
+          ctx.drawImage(surgeImg, x1 + w * 0.5 - 14, y - 28, 28, 28);
+        }
       }
       ctx.restore();
     }
@@ -368,21 +389,29 @@ export class EntityRenderer {
         }
       }
 
-      // Bead metallic housing
-      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
+      // Bead metallic housing with vibrant multi-stop luminescence
+      const grad = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.12, cx, cy, r);
       if (isPos) {
-        grad.addColorStop(0, '#FFB5B5');
-        grad.addColorStop(0.45, '#FF6B6B');
+        grad.addColorStop(0, '#FFD4D4');
+        grad.addColorStop(0.42, '#FF6B6B');
+        grad.addColorStop(0.82, '#C82D4F');
         grad.addColorStop(1, '#5B1826');
       } else {
-        grad.addColorStop(0, '#BFF5FF');
-        grad.addColorStop(0.45, '#39D9FF');
+        grad.addColorStop(0, '#D4FAFF');
+        grad.addColorStop(0.42, '#39D9FF');
+        grad.addColorStop(0.82, '#1E78D6');
         grad.addColorStop(1, '#0F3659');
       }
 
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Glossy top-left specular highlight
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.28, cy - r * 0.34, r * 0.34, r * 0.18, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
       ctx.fill();
 
       // Crisp silhouette rim
