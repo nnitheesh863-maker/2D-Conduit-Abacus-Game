@@ -1,0 +1,405 @@
+import { GAME_CONFIG } from '../config/gameConfig.js';
+import { POLARITY, SURGE_PHASE } from '../utils/constants.js';
+
+export class EntityRenderer {
+  drawBoardChassis(ctx, board) {
+    if (!board) return;
+    const { x, y, width, height } = board;
+
+    ctx.save();
+    // Recessed industrial substation rack
+    const frameGrad = ctx.createLinearGradient(x, y, x, y + height);
+    frameGrad.addColorStop(0, 'rgba(15, 25, 48, 0.92)');
+    frameGrad.addColorStop(0.5, 'rgba(10, 17, 34, 0.94)');
+    frameGrad.addColorStop(1, 'rgba(14, 23, 44, 0.92)');
+
+    this._roundRect(ctx, x, y, width, height, 16);
+    ctx.fillStyle = frameGrad;
+    ctx.fill();
+
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
+    ctx.stroke();
+
+    // Inner metallic bevel
+    this._roundRect(ctx, x + 6, y + 6, width - 12, height - 12, 12);
+    ctx.strokeStyle = 'rgba(234, 242, 255, 0.06)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawRelayColumns(ctx, columns, board, time) {
+    if (!columns || !board) return;
+
+    for (const col of columns) {
+      const complete = col.isSatisfied;
+      const topY = board.y + 16;
+      const botY = board.y + board.height - 16;
+      const colW = Math.min(78, board.colSpacing * 0.72);
+
+      ctx.save();
+      // Vertical relay channel
+      const chanGrad = ctx.createLinearGradient(col.x, topY, col.x, botY);
+      if (complete) {
+        chanGrad.addColorStop(0, 'rgba(102, 242, 163, 0.14)');
+        chanGrad.addColorStop(0.5, 'rgba(0, 229, 255, 0.08)');
+        chanGrad.addColorStop(1, 'rgba(102, 242, 163, 0.14)');
+      } else {
+        chanGrad.addColorStop(0, 'rgba(52, 120, 255, 0.08)');
+        chanGrad.addColorStop(1, 'rgba(17, 28, 54, 0.18)');
+      }
+
+      this._roundRect(ctx, col.x - colW * 0.5, topY + 34, colW, botY - topY - 68, 10);
+      ctx.fillStyle = chanGrad;
+      ctx.fill();
+      ctx.strokeStyle = complete ? 'rgba(102, 242, 163, 0.55)' : 'rgba(52, 120, 255, 0.22)';
+      ctx.lineWidth = complete ? 1.5 : 1;
+      ctx.stroke();
+
+      // Target badge (top)
+      this._drawColumnBadge(ctx, col.x, topY + 16, colW, 28, {
+        label: `REQ ${col.targetSum}`,
+        active: complete,
+        accent: complete ? GAME_CONFIG.COLORS.BRIDGE : GAME_CONFIG.COLORS.CYAN,
+      });
+
+      // Current sum badge (bottom)
+      const pulse = complete ? 0.85 + 0.15 * Math.sin(time * 4) : 1;
+      ctx.globalAlpha = pulse;
+      this._drawColumnBadge(ctx, col.x, botY - 16, colW, 28, {
+        label: `SUM ${col.currentSum}`,
+        active: complete,
+        accent: complete
+          ? GAME_CONFIG.COLORS.BRIDGE
+          : col.currentSum > col.targetSum
+            ? GAME_CONFIG.COLORS.AMBER
+            : GAME_CONFIG.COLORS.TEXT,
+      });
+      ctx.restore();
+    }
+  }
+
+  _drawColumnBadge(ctx, cx, cy, width, height, { label, active, accent }) {
+    this._roundRect(ctx, cx - width * 0.5, cy - height * 0.5, width, height, 7);
+    ctx.fillStyle = active ? 'rgba(14, 42, 34, 0.92)' : 'rgba(10, 17, 34, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = active ? GAME_CONFIG.COLORS.BRIDGE : 'rgba(0, 229, 255, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy + 0.5);
+  }
+
+  drawConduits(ctx, conduits, time) {
+    if (!conduits) return;
+
+    for (const conduit of conduits) {
+      ctx.save();
+      const { minX, maxX, y, height = 14 } = conduit;
+      const w = maxX - minX;
+
+      // Metallic conduit housing
+      this._roundRect(ctx, minX - 18, y - height * 0.65, w + 36, height * 1.3, 8);
+      ctx.fillStyle = '#091225';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 120, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Inner plasma core rail
+      const railGrad = ctx.createLinearGradient(minX, y, maxX, y);
+      const shift = (Math.sin(time * 2.2 + conduit.index) + 1) * 0.5;
+      railGrad.addColorStop(0, 'rgba(52, 120, 255, 0.45)');
+      railGrad.addColorStop(0.2 + shift * 0.6, 'rgba(0, 229, 255, 0.85)');
+      railGrad.addColorStop(1, 'rgba(52, 120, 255, 0.45)');
+
+      this._roundRect(ctx, minX - 6, y - 3, w + 12, 6, 3);
+      ctx.fillStyle = railGrad;
+      ctx.fill();
+
+      // Slot anchor sockets along the conduit
+      for (const sx of conduit.slotXPositions) {
+        ctx.fillStyle = 'rgba(8, 13, 27, 0.95)';
+        ctx.beginPath();
+        ctx.arc(sx, y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  drawObstacles(ctx, obstacles, time) {
+    if (!obstacles) return;
+
+    for (const obs of obstacles) {
+      ctx.save();
+      if (obs.type === 'barrier') {
+        // Static ceramic/energy insulator wall between slots
+        const bw = obs.width || 16;
+        const bh = obs.height || 44;
+        this._roundRect(ctx, obs.x - bw * 0.5, obs.y - bh * 0.5, bw, bh, 5);
+        ctx.fillStyle = '#241838';
+        ctx.fill();
+        ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Hazard diagonal band
+        ctx.strokeStyle = 'rgba(255, 181, 71, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(obs.x - 4, obs.y - 10);
+        ctx.lineTo(obs.x + 4, obs.y);
+        ctx.lineTo(obs.x - 4, obs.y + 10);
+        ctx.stroke();
+      } else {
+        // Moving arc damper drone
+        const r = obs.radius || 17;
+        const pulse = 0.75 + 0.25 * Math.sin(time * 6);
+        ctx.shadowColor = GAME_CONFIG.COLORS.MAGENTA;
+        ctx.shadowBlur = 14 * pulse;
+
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i + time * 1.4;
+          const px = obs.x + Math.cos(ang) * r;
+          const py = obs.y + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#291136';
+        ctx.fill();
+        ctx.strokeStyle = GAME_CONFIG.COLORS.MAGENTA;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  drawSurges(ctx, surges, conduits, board, time) {
+    if (!surges || !board) return;
+
+    for (const surge of surges) {
+      if (surge.phase === SURGE_PHASE.IDLE || surge.phase === SURGE_PHASE.COOLDOWN) continue;
+      const conduit = conduits[surge.conduitIndex];
+      if (!conduit) continue;
+
+      const x1 = conduit.slotXPositions[surge.startCol] - board.colSpacing * 0.36;
+      const x2 = conduit.slotXPositions[surge.endCol] + board.colSpacing * 0.36;
+      const w = x2 - x1;
+      const h = 54;
+      const y = conduit.y - h * 0.5;
+
+      ctx.save();
+      if (surge.phase === SURGE_PHASE.WARNING) {
+        const blink = 0.3 + 0.3 * Math.sin(time * 12);
+        this._roundRect(ctx, x1, y, w, h, 10);
+        ctx.fillStyle = `rgba(255, 181, 71, ${blink * 0.45})`;
+        ctx.fill();
+        ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SURGE ${surge.phaseRemaining.toFixed(1)}s`, x1 + w * 0.5, y - 8);
+      } else if (surge.phase === SURGE_PHASE.ACTIVE) {
+        ctx.shadowColor = GAME_CONFIG.COLORS.MAGENTA;
+        ctx.shadowBlur = 22;
+        this._roundRect(ctx, x1, y, w, h, 10);
+        ctx.fillStyle = 'rgba(240, 68, 200, 0.28)';
+        ctx.fill();
+        ctx.strokeStyle = GAME_CONFIG.COLORS.MAGENTA;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Jagged arc bolt inside surge zone
+        ctx.beginPath();
+        const segs = 9;
+        for (let i = 0; i <= segs; i++) {
+          const px = x1 + (w * i) / segs;
+          const jitter = i === 0 || i === segs ? 0 : Math.sin(time * 42 + i * 3.1) * 11;
+          if (i === 0) ctx.moveTo(px, conduit.y + jitter);
+          else ctx.lineTo(px, conduit.y + jitter);
+        }
+        ctx.strokeStyle = '#FFD1F6';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  drawBridges(ctx, bridges, conduits, time) {
+    if (!bridges) return;
+
+    for (const bridge of bridges) {
+      const cA = conduits[bridge.conduitA];
+      const cB = conduits[bridge.conduitB];
+      if (!cA || !cB) continue;
+      const x = cA.slotXPositions[bridge.colIndex];
+      const y1 = cA.y;
+      const y2 = cB.y;
+
+      ctx.save();
+      if (bridge.isStable) {
+        ctx.shadowColor = GAME_CONFIG.COLORS.BRIDGE;
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = GAME_CONFIG.COLORS.BRIDGE;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+
+        // Inner white-hot plasma filament
+        ctx.strokeStyle = '#E6FFF1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 8; i++) {
+          const py = y1 + ((y2 - y1) * i) / 8;
+          const px = x + (i === 0 || i === 8 ? 0 : Math.sin(time * 22 + i * 2) * 3.5);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      } else if (bridge.isMismatch) {
+        ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Inactive socket guide
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+  }
+
+  drawBeads(ctx, beads, selectedBeadId, hoveredBeadId, time, reducedMotion) {
+    if (!beads) return;
+
+    for (const bead of beads) {
+      const floatY =
+        bead.isDragging || reducedMotion
+          ? 0
+          : Math.sin(time * 2.2 + bead.phaseOffset) * 2.2;
+      const cx = bead.x;
+      const cy = bead.y + floatY;
+      const r = bead.radius * (bead.scale || 1);
+      const isPos = bead.polarity === POLARITY.POSITIVE;
+      const mainColor = isPos ? GAME_CONFIG.COLORS.POSITIVE : GAME_CONFIG.COLORS.NEGATIVE;
+      const isSelected = bead.id === selectedBeadId;
+      const isHovered = bead.id === hoveredBeadId;
+
+      ctx.save();
+
+      // Outer energy aura
+      ctx.shadowColor = bead.isStabilized ? GAME_CONFIG.COLORS.BRIDGE : mainColor;
+      ctx.shadowBlur = bead.isDragging ? 24 : isSelected || isHovered ? 18 : 11;
+
+      if (isSelected || isHovered) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = isSelected ? GAME_CONFIG.COLORS.CYAN : 'rgba(234, 242, 255, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Bead metallic housing
+      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
+      if (isPos) {
+        grad.addColorStop(0, '#FFB5B5');
+        grad.addColorStop(0.45, '#FF6B6B');
+        grad.addColorStop(1, '#5B1826');
+      } else {
+        grad.addColorStop(0, '#BFF5FF');
+        grad.addColorStop(0.45, '#39D9FF');
+        grad.addColorStop(1, '#0F3659');
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Crisp silhouette rim
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = bead.isStabilized ? GAME_CONFIG.COLORS.BRIDGE : '#EAF2FF';
+      ctx.stroke();
+
+      // Shape distinction for color-blind accessibility:
+      // Positive = inner diamond frame; Negative = inner concentric ring
+      ctx.strokeStyle = 'rgba(8, 13, 27, 0.45)';
+      ctx.lineWidth = 1.5;
+      if (isPos) {
+        const d = r * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - d);
+        ctx.lineTo(cx + d, cy);
+        ctx.lineTo(cx, cy + d);
+        ctx.lineTo(cx - d, cy);
+        ctx.closePath();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Value & Polarity sign
+      ctx.fillStyle = '#080D1B';
+      ctx.font = `700 ${Math.round(r * 0.62)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const sign = isPos ? '+' : '-';
+      ctx.fillText(`${sign}${bead.value}`, cx, cy + 1);
+
+      ctx.restore();
+    }
+  }
+
+  _roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+}
