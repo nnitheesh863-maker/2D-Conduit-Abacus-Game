@@ -366,6 +366,7 @@ export class Game {
 
   onPointerMove(pt) {
     if (!this.draggedBead || !this.gameState.isPlaying()) return;
+    const prevX = this.draggedBead.x;
     const conduit = this.conduits[this.draggedBead.conduitIndex];
     const desiredX = pt.x - this.dragOffsetX;
     this.physicsEngine?.moveDraggedBead(this.draggedBead, desiredX, {
@@ -373,6 +374,15 @@ export class Game {
       beads: this.beads,
       obstacles: this.obstacles,
     });
+    if (!this.reducedMotion && Math.abs(this.draggedBead.x - prevX) > 3) {
+      this.particleSystem?.trail(
+        this.draggedBead.x,
+        this.draggedBead.y,
+        this.draggedBead.polarity === 'positive'
+          ? GAME_CONFIG.COLORS.POSITIVE
+          : GAME_CONFIG.COLORS.NEGATIVE
+      );
+    }
   }
 
   onPointerHover(pt) {

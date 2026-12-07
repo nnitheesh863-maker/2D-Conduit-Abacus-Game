@@ -31,6 +31,18 @@ export class ParticleSystem {
     p.color = color;
   }
 
+  trail(x, y, color = GAME_CONFIG.COLORS.CYAN) {
+    this.spawn(
+      x + (Math.random() - 0.5) * 8,
+      y + (Math.random() - 0.5) * 8,
+      (Math.random() - 0.5) * 24,
+      (Math.random() - 0.5) * 24,
+      color,
+      0.28,
+      2.1
+    );
+  }
+
   burst(x, y, color = GAME_CONFIG.COLORS.CYAN, count = 14) {
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
