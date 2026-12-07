@@ -105,4 +105,53 @@ describe('Progress Verification & Leaderboard API', () => {
     assert.equal(lb.status, 200);
     assert.ok(lb.body.data.leaderboard.some((e) => e.callsign === 'OP-VERIFIED'));
   });
+
+  it('rejects strict unknown payload fields, invalid JWTs, and cross-player writes', async () => {
+    const owner = await register('OP-OWNER');
+    const intruder = await register('OP-INTRUDER');
+
+    const crossWrite = await request(app)
+      .put(`/api/progress/${owner.player.id}`)
+      .set('Authorization', `Bearer ${intruder.token}`)
+      .send({
+        levelId: 1,
+        elapsedSeconds: 20,
+        moves: 4,
+        remainingEnergy: 100,
+        boardState: [
+          { id: 'l1-b1', conduitIndex: 0, colIndex: 0 },
+          { id: 'l1-b2', conduitIndex: 0, colIndex: 1 },
+          { id: 'l1-b3', conduitIndex: 1, colIndex: 0 },
+          { id: 'l1-b4', conduitIndex: 1, colIndex: 2 },
+        ],
+      });
+    assert.equal(crossWrite.status, 403);
+
+    const extraField = await request(app)
+      .post('/api/progress')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({
+        playerId: owner.player.id,
+        levelId: 1,
+        elapsedSeconds: 20,
+        moves: 4,
+        remainingEnergy: 100,
+        cheatScore: 999999,
+        boardState: [{ id: 'l1-b1', conduitIndex: 0, colIndex: 0 }],
+      });
+    assert.equal(extraField.status, 400);
+
+    const badJwt = await request(app)
+      .post('/api/progress')
+      .set('Authorization', 'Bearer invalid.jwt.token')
+      .send({
+        playerId: owner.player.id,
+        levelId: 1,
+        elapsedSeconds: 20,
+        moves: 4,
+        remainingEnergy: 100,
+        boardState: [{ id: 'l1-b1', conduitIndex: 0, colIndex: 0 }],
+      });
+    assert.equal(badJwt.status, 401);
+  });
 });
