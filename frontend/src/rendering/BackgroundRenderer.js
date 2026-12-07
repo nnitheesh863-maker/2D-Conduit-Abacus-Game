@@ -109,6 +109,7 @@ export class BackgroundRenderer {
 
     if (environmentTheme === 'gear') {
       this._drawMechanicalGears(ctx, width, height, time, pointerOffset);
+      this._drawSteamAndBeacons(ctx, width, height, time);
     }
 
     // Subtle substation telemetry perimeter & beacons
@@ -240,6 +241,42 @@ export class BackgroundRenderer {
       ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)';
       ctx.stroke();
       ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _drawSteamAndBeacons(ctx, width, height, time) {
+    ctx.save();
+    // Drifting cavern steam plumes along lower floor
+    for (let i = 0; i < 6; i++) {
+      const drift = ((time * (0.03 + i * 0.008) + i * 0.19) % 1.2) - 0.1;
+      const cx = drift * width;
+      const cy = height * (0.82 + (i % 2) * 0.08);
+      const rad = 95 + (i % 3) * 35;
+      const puff = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+      puff.addColorStop(0, 'rgba(186, 214, 240, 0.14)');
+      puff.addColorStop(0.55, 'rgba(120, 155, 195, 0.06)');
+      puff.addColorStop(1, 'rgba(8, 13, 27, 0)');
+      ctx.fillStyle = puff;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pulsing industrial red warning beacons
+    const beaconAlpha = 0.35 + 0.55 * Math.abs(Math.sin(time * 2.8));
+    for (const [bx, by] of [
+      [width * 0.12, height * 0.24],
+      [width * 0.88, height * 0.24],
+      [width * 0.5, height * 0.14],
+    ]) {
+      const halo = ctx.createRadialGradient(bx, by, 1, bx, by, 26);
+      halo.addColorStop(0, `rgba(255, 90, 90, ${beaconAlpha})`);
+      halo.addColorStop(1, 'rgba(255, 90, 90, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(bx, by, 26, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
