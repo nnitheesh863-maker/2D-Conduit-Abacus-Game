@@ -391,6 +391,12 @@ export class EntityRenderer {
 
       ctx.save();
 
+      // 3D contact drop shadow beneath sphere onto conduit rail
+      ctx.beginPath();
+      ctx.ellipse(cx + 2, cy + r * 0.72, r * 0.82, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(4, 8, 18, 0.55)';
+      ctx.fill();
+
       // Outer energy aura
       ctx.shadowColor = bead.isStabilized ? GAME_CONFIG.COLORS.BRIDGE : mainColor;
       ctx.shadowBlur = bead.isDragging ? 24 : isSelected || isHovered ? 18 : 11;
