@@ -6,11 +6,25 @@ export class EntityRenderer {
     this.assetLoader = assetLoader;
   }
 
-  drawBoardChassis(ctx, board) {
+  drawBoardChassis(ctx, board, is3D = false) {
     if (!board) return;
     const { x, y, width, height } = board;
 
     ctx.save();
+    if (is3D) {
+      // 3D extruded metallic chassis depth base & floor shadow
+      this._roundRect(ctx, x - 6, y + 14, width + 12, height + 10, 18);
+      ctx.fillStyle = 'rgba(4, 7, 16, 0.78)';
+      ctx.fill();
+
+      this._roundRect(ctx, x, y + 8, width, height, 16);
+      ctx.fillStyle = '#0B1326';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 120, 255, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
     // Clean 3D Hi-Tech Titanium & Dark Gunmetal Chassis
     const frameGrad = ctx.createLinearGradient(x, y, x + width, y + height);
     frameGrad.addColorStop(0, 'rgba(22, 34, 64, 0.94)');

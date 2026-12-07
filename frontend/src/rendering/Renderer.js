@@ -45,7 +45,7 @@ export class Renderer {
     });
 
     if (scene.showBoard && scene.board) {
-      this.entityRenderer.drawBoardChassis(ctx, scene.board);
+      this.entityRenderer.drawBoardChassis(ctx, scene.board, scene.is3D);
       this.entityRenderer.drawRelayColumns(ctx, scene.columns, scene.board, time);
       this.entityRenderer.drawSurges(ctx, scene.surges, scene.conduits, scene.board, time);
       this.entityRenderer.drawConduits(ctx, scene.conduits, time);
