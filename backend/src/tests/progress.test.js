@@ -154,4 +154,35 @@ describe('Progress Verification & Leaderboard API', () => {
       });
     assert.equal(badJwt.status, 401);
   });
+
+  it('verifies valid Sector 06 (3D Gear Reactor) board submission on server', async () => {
+    const { player, token } = await register('OP-REACTOR3D');
+    const res = await request(app)
+      .post('/api/progress')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        playerId: player.id,
+        levelId: 6,
+        elapsedSeconds: 50,
+        moves: 16,
+        remainingEnergy: 88,
+        boardState: [
+          { id: 'l6-b1', conduitIndex: 0, colIndex: 0 },
+          { id: 'l6-b2', conduitIndex: 0, colIndex: 2 },
+          { id: 'l6-b3', conduitIndex: 0, colIndex: 4 },
+          { id: 'l6-b4', conduitIndex: 1, colIndex: 0 },
+          { id: 'l6-b5', conduitIndex: 1, colIndex: 2 },
+          { id: 'l6-b6', conduitIndex: 1, colIndex: 3 },
+          { id: 'l6-b7', conduitIndex: 2, colIndex: 1 },
+          { id: 'l6-b8', conduitIndex: 2, colIndex: 2 },
+          { id: 'l6-b9', conduitIndex: 2, colIndex: 4 },
+          { id: 'l6-b10', conduitIndex: 3, colIndex: 1 },
+          { id: 'l6-b11', conduitIndex: 3, colIndex: 3 },
+          { id: 'l6-b12', conduitIndex: 3, colIndex: 4 },
+        ],
+      });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.data.verifiedResult.stars, 3);
+    assert.equal(res.body.data.progress.unlockedLevel, 6);
+  });
 });

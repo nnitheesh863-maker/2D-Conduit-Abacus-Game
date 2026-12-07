@@ -45,6 +45,12 @@ const SOLUTIONS = {
     'l5-b7': 1, 'l5-b8': 2, 'l5-b9': 3, 'l5-b10': 4,
     'l5-b11': 0, 'l5-b12': 2, 'l5-b13': 4,
   },
+  6: {
+    'l6-b1': 0, 'l6-b2': 2, 'l6-b3': 4,
+    'l6-b4': 0, 'l6-b5': 2, 'l6-b6': 3,
+    'l6-b7': 1, 'l6-b8': 2, 'l6-b9': 4,
+    'l6-b10': 1, 'l6-b11': 3, 'l6-b12': 4,
+  },
 };
 
 describe('Conduit Abacus Core Gameplay & Physics', () => {
@@ -57,8 +63,8 @@ describe('Conduit Abacus Core Gameplay & Physics', () => {
   const objectiveManager = new ObjectiveManager(eventBus);
   const levelManager = new LevelManager(new DifficultyManager());
 
-  it('verifies all 5 levels start unsolved and solve cleanly within physics & barrier rules', () => {
-    for (let levelId = 1; levelId <= 5; levelId++) {
+  it('verifies all 6 levels start unsolved and solve cleanly within physics & barrier rules', () => {
+    for (let levelId = 1; levelId <= 6; levelId++) {
       const def = levelManager.getLevelDefinition(levelId);
       const board = makeBoard(def.columns.length, def.conduitsCount);
       const { conduits, columns, beads, bridges, obstacles } = levelManager.buildEntities(def, board);
