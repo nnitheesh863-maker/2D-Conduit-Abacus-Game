@@ -116,7 +116,12 @@ export class AudioManager {
   }
 
   playSnap() {
-    this._tone({ freq: 520, endFreq: 760, type: 'triangle', duration: 0.09, gainVal: 0.15 });
+    this._tone({ freq: 520, endFreq: 760, type: 'triangle', duration: 0.09, gainVal: 0.14 });
+    this._tone({ freq: 1040, endFreq: 1320, type: 'sine', duration: 0.06, gainVal: 0.06, delay: 0.015 });
+  }
+
+  playSurgeCooldown() {
+    this._tone({ freq: 320, endFreq: 480, type: 'sine', duration: 0.12, gainVal: 0.08 });
   }
 
   playBridgeFormed() {
