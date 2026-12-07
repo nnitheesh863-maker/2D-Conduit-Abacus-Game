@@ -426,6 +426,9 @@ export class ConduitAbacusApp {
     } else if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') {
       event.preventDefault();
       this.game.cycleSelectedBead(1);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      this.game.cycleSelectedBead(event.shiftKey ? -1 : 1);
     } else if (event.key === 'r' || event.key === 'R') {
       this.startLevel(this.gameState.activeLevelId);
     } else if (event.key === 'h' || event.key === 'H') {

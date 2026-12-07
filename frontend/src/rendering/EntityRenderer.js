@@ -357,6 +357,15 @@ export class EntityRenderer {
         ctx.strokeStyle = isSelected ? GAME_CONFIG.COLORS.CYAN : 'rgba(234, 242, 255, 0.5)';
         ctx.lineWidth = 2;
         ctx.stroke();
+
+        if (isSelected) {
+          ctx.fillStyle = GAME_CONFIG.COLORS.CYAN;
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('◀', cx - r - 12, cy);
+          ctx.fillText('▶', cx + r + 12, cy);
+        }
       }
 
       // Bead metallic housing
