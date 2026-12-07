@@ -136,7 +136,9 @@ export class ConduitAbacusApp {
         this.audioManager?.playClick();
         this.startLevel(this.gameState.activeLevelId);
       },
+      onToggleMute: () => this.toggleMute(),
     });
+    this.hud.setMuted(Boolean(this.settings.muted));
 
     this.mainMenu = new MainMenu({
       onStart: (levelId) => {
@@ -438,7 +440,17 @@ export class ConduitAbacusApp {
     } else if (event.key === 'h' || event.key === 'H') {
       const hint = this.game.getHintText();
       if (hint) this.showToast(hint, 'info');
+    } else if (event.key === 'm' || event.key === 'M') {
+      this.toggleMute();
     }
+  }
+
+  toggleMute() {
+    this.settings = { ...this.settings, muted: !this.settings.muted };
+    this.storage.saveSettings(this.settings);
+    this.audioManager?.applySettings(this.settings);
+    this.eventBus.emit(EVENTS.SETTINGS_CHANGED, this.settings);
+    this.showToast(this.settings.muted ? 'Audio muted.' : 'Audio restored.', 'info');
   }
 
   showToast(message, tone = 'info') {

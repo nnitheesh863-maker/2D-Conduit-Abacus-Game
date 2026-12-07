@@ -2,12 +2,13 @@ import { EVENTS } from '../utils/constants.js';
 import { createEl, formatTime } from '../utils/helpers.js';
 
 export class GameHUD {
-  constructor(container, eventBus, { onHint, onPause, onRestart }) {
+  constructor(container, eventBus, { onHint, onPause, onRestart, onToggleMute }) {
     this.container = container;
     this.eventBus = eventBus;
     this.onHint = onHint;
     this.onPause = onPause;
     this.onRestart = onRestart;
+    this.onToggleMute = onToggleMute;
 
     this.visible = false;
     this.lastValues = {};
@@ -76,6 +77,13 @@ export class GameHUD {
     botLeft.append(movesStat, colPill, brPill);
 
     const actions = createEl('div', { className: 'hud-actions' });
+    this.refs.muteBtn = createEl('button', {
+      className: 'btn btn-ghost',
+      text: 'Audio [M]',
+      attrs: { type: 'button', 'aria-pressed': 'false' },
+    });
+    this.refs.muteBtn.addEventListener('click', () => this.onToggleMute?.());
+
     const hintBtn = createEl('button', {
       className: 'btn btn-ghost',
       text: 'Hint [H]',
@@ -97,7 +105,7 @@ export class GameHUD {
     });
     pauseBtn.addEventListener('click', () => this.onPause?.());
 
-    actions.append(hintBtn, restartBtn, pauseBtn);
+    actions.append(this.refs.muteBtn, hintBtn, restartBtn, pauseBtn);
     botBar.append(botLeft, actions);
 
     this.container.append(topBar, botBar);
@@ -107,6 +115,13 @@ export class GameHUD {
   _bindEvents() {
     this.eventBus.on(EVENTS.LEVEL_LOADED, (snap) => this.update(snap));
     this.eventBus.on(EVENTS.HUD_UPDATE, (snap) => this.update(snap));
+    this.eventBus.on(EVENTS.SETTINGS_CHANGED, (settings) => this.setMuted(Boolean(settings?.muted)));
+  }
+
+  setMuted(muted) {
+    if (!this.refs.muteBtn) return;
+    this.refs.muteBtn.textContent = muted ? 'Muted [M]' : 'Audio [M]';
+    this.refs.muteBtn.setAttribute('aria-pressed', String(muted));
   }
 
   show() {
