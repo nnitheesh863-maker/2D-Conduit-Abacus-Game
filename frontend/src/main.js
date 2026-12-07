@@ -23,6 +23,7 @@ import { BackgroundRenderer } from './rendering/BackgroundRenderer.js';
 import { EffectsRenderer } from './rendering/EffectsRenderer.js';
 import { EntityRenderer } from './rendering/EntityRenderer.js';
 import { Renderer } from './rendering/Renderer.js';
+import { ApiService } from './services/ApiService.js';
 import { StorageService } from './services/StorageService.js';
 import { AbacusSystem } from './systems/AbacusSystem.js';
 import { DifficultyManager } from './systems/DifficultyManager.js';
@@ -56,7 +57,7 @@ export class ConduitAbacusApp {
     this.progress = this.storage.loadProgress();
 
     this.audioManager = services.audioManager || new AudioManager(this.settings);
-    this.apiService = services.apiService || null;
+    this.apiService = services.apiService || new ApiService();
     this.socketService = services.socketService || null;
 
     this.assetLoader = new AssetLoader();
