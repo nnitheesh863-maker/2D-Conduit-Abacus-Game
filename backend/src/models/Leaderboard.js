@@ -33,7 +33,6 @@ const leaderboardSchema = new mongoose.Schema(
 );
 
 leaderboardSchema.index({ totalScore: -1, updatedAt: 1 });
-leaderboardSchema.index({ playerId: 1 }, { unique: true });
 
 export const Leaderboard =
   mongoose.models.Leaderboard || mongoose.model('Leaderboard', leaderboardSchema);

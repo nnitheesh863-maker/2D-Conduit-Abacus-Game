@@ -48,7 +48,6 @@ const gameSessionSchema = new mongoose.Schema(
   }
 );
 
-gameSessionSchema.index({ sessionCode: 1 }, { unique: true });
 gameSessionSchema.index({ status: 1, createdAt: -1 });
 
 export const GameSession =

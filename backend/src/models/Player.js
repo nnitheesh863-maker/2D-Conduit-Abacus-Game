@@ -20,6 +20,4 @@ const playerSchema = new mongoose.Schema(
   }
 );
 
-playerSchema.index({ callsign: 1 }, { unique: true });
-
 export const Player = mongoose.models.Player || mongoose.model('Player', playerSchema);

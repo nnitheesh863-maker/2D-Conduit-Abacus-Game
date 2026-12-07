@@ -41,7 +41,6 @@ const playerProgressSchema = new mongoose.Schema(
   }
 );
 
-playerProgressSchema.index({ playerId: 1 }, { unique: true });
 playerProgressSchema.index({ totalScore: -1 });
 
 export const PlayerProgress =
