@@ -4,6 +4,7 @@ export const ASSET_BASE = IS_VITE ? '/assets' : './public/assets';
 export const ASSET_MANIFEST = {
   images: {
     lab3dBackdrop: `${ASSET_BASE}/images/backgrounds/lab-3d-substation.jpg`,
+    gear3dBackdrop: `${ASSET_BASE}/images/backgrounds/gear-reactor-3d.jpg`,
     substationBackdrop: `${ASSET_BASE}/images/backgrounds/substation-backdrop.svg`,
     reactorSilhouette: `${ASSET_BASE}/images/environments/reactor-silhouette.svg`,
     relayFrame: `${ASSET_BASE}/images/environments/relay-frame.svg`,
