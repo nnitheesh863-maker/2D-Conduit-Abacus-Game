@@ -3,12 +3,11 @@ import { createEl } from '../utils/helpers.js';
 import { LandingModels3D } from './LandingModels3D.js';
 
 export class MainMenu {
-  constructor({ onStart, onLevelSelect, onHowToPlay, onSettings, onCredits, onSkipIntro }) {
+  constructor({ onStart, onLevelSelect, onHowToPlay, onSettings, onSkipIntro }) {
     this.onStart = onStart;
     this.onLevelSelect = onLevelSelect;
     this.onHowToPlay = onHowToPlay;
     this.onSettings = onSettings;
-    this.onCredits = onCredits;
     this.onSkipIntro = onSkipIntro;
     this.introTimer = null;
     this.models3D = new LandingModels3D();
@@ -168,12 +167,6 @@ export class MainMenu {
         meta: 'Audio & Operator',
         tone: 'is-ice',
         action: () => this.onSettings(),
-      },
-      {
-        label: 'Credits',
-        meta: 'Leaderboard & Info',
-        tone: 'is-ice',
-        action: () => this.onCredits(),
       },
     ];
 

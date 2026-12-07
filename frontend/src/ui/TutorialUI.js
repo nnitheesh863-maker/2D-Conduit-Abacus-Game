@@ -227,61 +227,6 @@ export class TutorialUI {
     playBtn.focus();
   }
 
-  renderCredits(container, leaderboard = []) {
-    container.innerHTML = '';
-    const backdrop = createEl('div', { className: 'menu-backdrop' });
-    const panel = createEl('section', {
-      className: 'menu-panel',
-      attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Credits and Leaderboard' },
-    });
-
-    const header = createEl('div', { className: 'panel-header' });
-    header.appendChild(createEl('h2', { className: 'panel-title', text: 'Grid Telemetry & Credits' }));
-    const backBtn = createEl('button', {
-      className: 'btn btn-primary',
-      text: 'Close',
-      attrs: { type: 'button' },
-    });
-    backBtn.addEventListener('click', () => this.onBack());
-    header.appendChild(backBtn);
-
-    const about = createEl('div', { className: 'tutorial-step' });
-    about.appendChild(createEl('h3', { text: 'G1203: Conduit Abacus' }));
-    about.appendChild(
-      createEl('p', {
-        text: 'Built with HTML5 Canvas 2D, custom physics & collision simulation, Web Audio API synthesis, Express REST API, MongoDB persistence, and optional Socket.IO telemetry.',
-      })
-    );
-
-    const lbTitle = createEl('h3', {
-      text: 'Top Substation Operators',
-      attrs: { style: 'margin-top: 16px; color: var(--cyan); font-size: 0.95rem;' },
-    });
-    const list = createEl('div', { className: 'leaderboard-list' });
-    if (leaderboard.length === 0) {
-      list.appendChild(
-        createEl('div', {
-          className: 'leaderboard-item',
-          text: 'No remote records synced yet — play sectors to set records.',
-        })
-      );
-    } else {
-      leaderboard.slice(0, 6).forEach((entry, idx) => {
-        const row = createEl('div', { className: 'leaderboard-item' });
-        row.appendChild(
-          createEl('span', { text: `#${idx + 1} ${entry.callsign || 'Operator'}` })
-        );
-        row.appendChild(createEl('span', { text: `${entry.totalScore || entry.score || 0} pts` }));
-        list.appendChild(row);
-      });
-    }
-
-    panel.append(header, about, lbTitle, list);
-    backdrop.appendChild(panel);
-    container.appendChild(backdrop);
-    backBtn.focus();
-  }
-
   showLiveHint(message, stepIndex = 0, totalSteps = 4) {
     this.hideLiveHint();
     if (!message) return;

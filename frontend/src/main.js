@@ -152,10 +152,6 @@ export class ConduitAbacusApp {
         this.gameState.pushOverlay('SETTINGS');
         this._renderScreen();
       },
-      onCredits: () => {
-        this.audioManager?.playClick();
-        this._openCredits();
-      },
       onSkipIntro: () => {
         this.audioManager?.startAmbience();
         if (!this.storage.hasSeenGuidelines()) {
@@ -346,15 +342,6 @@ export class ConduitAbacusApp {
     this.gameState.setState(target);
   }
 
-  async _openCredits() {
-    let entries = [];
-    if (this.apiService) {
-      entries = await this.apiService.getLeaderboard().catch(() => []);
-    }
-    this.gameState.pushOverlay('CREDITS');
-    this._renderScreen({ leaderboard: entries });
-  }
-
   _renderScreen(payload = {}) {
     const topOverlay = this.gameState.screenStack[this.gameState.screenStack.length - 1];
     const state = this.gameState.current;
@@ -387,11 +374,6 @@ export class ConduitAbacusApp {
 
     if (topOverlay === 'HOW_TO_PLAY') {
       this.tutorialUI.renderHowToPlay(this.screenRoot);
-      return;
-    }
-
-    if (topOverlay === 'CREDITS') {
-      this.tutorialUI.renderCredits(this.screenRoot, payload.leaderboard || []);
       return;
     }
 
