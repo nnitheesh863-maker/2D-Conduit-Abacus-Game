@@ -23,7 +23,7 @@ const playerProgressSchema = new mongoose.Schema(
       type: Number,
       default: 1,
       min: 1,
-      max: 5,
+      max: 6,
     },
     completedLevels: {
       type: Map,
