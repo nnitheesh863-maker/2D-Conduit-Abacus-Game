@@ -98,6 +98,31 @@ const LEVEL_RULES = {
       { colIndex: 4, conduitA: 2, conduitB: 3 },
     ],
   },
+  6: {
+    timeLimit: 130,
+    parMoves: 16,
+    targets: [11, 8, 12, 5, 13],
+    beads: {
+      'l6-b1': { value: 6, polarity: 'positive', conduitIndex: 0 },
+      'l6-b2': { value: 2, polarity: 'negative', conduitIndex: 0 },
+      'l6-b3': { value: 3, polarity: 'positive', conduitIndex: 0 },
+      'l6-b4': { value: 5, polarity: 'negative', conduitIndex: 1 },
+      'l6-b5': { value: 4, polarity: 'positive', conduitIndex: 1 },
+      'l6-b6': { value: 3, polarity: 'negative', conduitIndex: 1 },
+      'l6-b7': { value: 4, polarity: 'positive', conduitIndex: 2 },
+      'l6-b8': { value: 6, polarity: 'negative', conduitIndex: 2 },
+      'l6-b9': { value: 5, polarity: 'positive', conduitIndex: 2 },
+      'l6-b10': { value: 4, polarity: 'negative', conduitIndex: 3 },
+      'l6-b11': { value: 2, polarity: 'positive', conduitIndex: 3 },
+      'l6-b12': { value: 5, polarity: 'negative', conduitIndex: 3 },
+    },
+    bridges: [
+      { colIndex: 0, conduitA: 0, conduitB: 1 },
+      { colIndex: 1, conduitA: 2, conduitB: 3 },
+      { colIndex: 2, conduitA: 0, conduitB: 1 },
+      { colIndex: 4, conduitA: 2, conduitB: 3 },
+    ],
+  },
 };
 
 const memoryProgress = new Map();
@@ -240,8 +265,8 @@ export class ProgressService {
     };
 
     const unlockedLevel = Math.min(
-      5,
-      Math.max(existing.unlockedLevel || 1, levelId < 5 ? levelId + 1 : 5)
+      6,
+      Math.max(existing.unlockedLevel || 1, levelId < 6 ? levelId + 1 : 6)
     );
     const totalScore = Object.values(completed).reduce((acc, item) => acc + (item.score || 0), 0);
 
