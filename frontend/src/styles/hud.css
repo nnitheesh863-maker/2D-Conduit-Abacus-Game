@@ -1,0 +1,118 @@
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 17, 34, 0.86);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hud-sector {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-sector-code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.hud-sector-name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 78px;
+}
+
+.hud-stat-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.hud-stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hud-stat-value.is-warning {
+  color: var(--amber);
+}
+
+.hud-stat-value.is-danger {
+  color: var(--magenta);
+}
+
+.hud-stat-value.is-ok {
+  color: var(--bridge);
+}
+
+.energy-meter {
+  width: 118px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(234, 242, 255, 0.12);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.energy-meter-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--plasma-blue), var(--cyan));
+  transition: width 180ms var(--ease-out), background-color 180ms ease;
+}
+
+.energy-meter-fill.is-low {
+  background: linear-gradient(90deg, var(--magenta), var(--amber));
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-actions .btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.hud-objective-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(17, 28, 54, 0.88);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.hud-objective-pill strong {
+  font-family: var(--font-mono);
+  color: var(--bridge);
+}

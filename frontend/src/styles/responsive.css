@@ -1,0 +1,62 @@
+@media (max-width: 768px) {
+  .hud-root {
+    padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right))
+      calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  }
+
+  .hud-bar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .hud-group {
+    gap: 10px;
+  }
+
+  .hud-sector-name {
+    font-size: 0.88rem;
+  }
+
+  .hud-stat {
+    min-width: 58px;
+  }
+
+  .hud-stat-value {
+    font-size: 0.9rem;
+  }
+
+  .energy-meter {
+    width: 82px;
+  }
+
+  .hud-actions .btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .result-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .setting-row input[type='range'],
+  .setting-row input[type='text'] {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .levels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hud-objective-pill {
+    font-size: 0.74rem;
+    padding: 5px 9px;
+  }
+}

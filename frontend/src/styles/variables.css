@@ -1,0 +1,39 @@
+:root {
+  /* Core Substation Palette */
+  --bg-navy: #080d1b;
+  --bg-panel: rgba(12, 20, 40, 0.88);
+  --bg-panel-solid: #0c1428;
+  --bg-trench: #111c36;
+  --border-subtle: rgba(0, 229, 255, 0.18);
+  --border-strong: rgba(0, 229, 255, 0.45);
+
+  /* Energy & Polarity Semantics */
+  --cyan: #00e5ff;
+  --plasma-blue: #3478ff;
+  --violet: #a855f7;
+  --magenta: #f044c8;
+  --amber: #ffb547;
+  --positive: #ff6b6b;
+  --negative: #39d9ff;
+  --bridge: #66f2a3;
+
+  /* Typography */
+  --text-primary: #eaf2ff;
+  --text-secondary: #9ab0d4;
+  --text-muted: #6e84ab;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion Curves (per animation standards) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Radii & Spacing */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
