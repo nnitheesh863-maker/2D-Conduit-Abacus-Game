@@ -366,12 +366,16 @@ export class ConduitAbacusApp {
     }
 
     if (!topOverlay && this.gameState.isPlaying()) {
+      this.mainMenu.stopModels();
       this.screenRoot.innerHTML = '';
       this.screenRoot.classList.remove('is-active');
       return;
     }
 
     this.screenRoot.classList.add('is-active');
+    if (state !== GAME_STATES.MENU || topOverlay) {
+      this.mainMenu.stopModels();
+    }
 
     if (topOverlay === 'SETTINGS') {
       this.settingsMenu.render(this.screenRoot, {

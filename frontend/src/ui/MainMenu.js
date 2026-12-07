@@ -1,5 +1,6 @@
 import { ASSET_MANIFEST } from '../config/assetConfig.js';
 import { createEl } from '../utils/helpers.js';
+import { LandingModels3D } from './LandingModels3D.js';
 
 export class MainMenu {
   constructor({ onStart, onLevelSelect, onHowToPlay, onSettings, onCredits, onSkipIntro }) {
@@ -10,6 +11,11 @@ export class MainMenu {
     this.onCredits = onCredits;
     this.onSkipIntro = onSkipIntro;
     this.introTimer = null;
+    this.models3D = new LandingModels3D();
+  }
+
+  stopModels() {
+    this.models3D.stop();
   }
 
   playIntro(container) {
@@ -109,6 +115,9 @@ export class MainMenu {
 
   render(container, { unlockedLevel, totalScore, onlineStatus, callsign }) {
     container.innerHTML = '';
+    this.models3D.stop();
+
+    const landingStage = createEl('div', { className: 'landing-stage' });
     const shell = createEl('section', {
       className: 'main-menu-shell',
       attrs: { role: 'navigation', 'aria-label': 'Main Menu' },
@@ -132,32 +141,38 @@ export class MainMenu {
       {
         label: unlockedLevel > 1 ? 'Continue Sector' : 'Start Game',
         meta: unlockedLevel > 1 ? `Sector 0${unlockedLevel}` : 'Sector 01 · Guided',
+        tone: 'is-cyan',
         primary: true,
         action: () => this.onStart(unlockedLevel),
       },
       {
         label: '3D Gear Reactor',
         meta: 'Featured 3D Level',
+        tone: 'is-amber',
         action: () => this.onStart(6),
       },
       {
         label: 'Level Selection',
         meta: `${unlockedLevel}/6 Sectors`,
+        tone: 'is-emerald',
         action: () => this.onLevelSelect(),
       },
       {
         label: 'How to Play',
         meta: 'Animated Arrow Guide',
+        tone: 'is-violet',
         action: () => this.onHowToPlay(),
       },
       {
         label: 'Settings',
         meta: 'Audio & Operator',
+        tone: 'is-ice',
         action: () => this.onSettings(),
       },
       {
         label: 'Credits',
         meta: 'Leaderboard & Info',
+        tone: 'is-ice',
         action: () => this.onCredits(),
       },
     ];
@@ -165,7 +180,7 @@ export class MainMenu {
     let firstBtn = null;
     for (const item of items) {
       const btn = createEl('button', {
-        className: `btn ${item.primary ? 'btn-primary' : ''}`,
+        className: `btn ${item.primary ? 'btn-primary' : ''} menu-item-btn ${item.tone}`,
         attrs: { type: 'button' },
       });
       btn.appendChild(createEl('span', { text: item.label }));
@@ -191,7 +206,55 @@ export class MainMenu {
     footer.append(statusWrap, rightMeta);
 
     shell.append(brand, nav, footer);
-    container.appendChild(shell);
+
+    // 3 Live Interactive 3D Models Showcase on the Landing Page
+    const showcase = createEl('div', {
+      className: 'landing-models-dock',
+      attrs: { 'aria-label': 'Interactive 3D Substation Models' },
+    });
+    const modelDefs = [
+      {
+        kind: 'pylon',
+        code: 'MODEL 01',
+        title: 'Plasma Pylon',
+        tone: 'is-cyan',
+        onClick: () => this.onStart(1),
+      },
+      {
+        kind: 'polarity',
+        code: 'MODEL 02',
+        title: 'Polarity Core',
+        tone: 'is-emerald',
+        onClick: () => this.onHowToPlay(),
+      },
+      {
+        kind: 'gear',
+        code: 'MODEL 03',
+        title: '3D Turbine Gear',
+        tone: 'is-amber',
+        onClick: () => this.onStart(6),
+      },
+    ];
+
+    const mountSlots = [];
+    for (const def of modelDefs) {
+      const card = createEl('button', {
+        className: `model-pod ${def.tone}`,
+        attrs: { type: 'button' },
+      });
+      const cv = createEl('canvas', { className: 'model-pod-canvas' });
+      const meta = createEl('div', { className: 'model-pod-meta' });
+      meta.appendChild(createEl('span', { className: 'model-pod-code', text: def.code }));
+      meta.appendChild(createEl('span', { className: 'model-pod-title', text: def.title }));
+      card.append(cv, meta);
+      card.addEventListener('click', def.onClick);
+      showcase.appendChild(card);
+      mountSlots.push({ canvas: cv, kind: def.kind });
+    }
+
+    landingStage.append(shell, showcase);
+    container.appendChild(landingStage);
+    this.models3D.mount(mountSlots);
     firstBtn?.focus();
   }
 }

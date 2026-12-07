@@ -58,7 +58,7 @@ export class BackgroundRenderer {
     const labImg = this.assetLoader?.get(backdropKey) || this.assetLoader?.get('lab3dBackdrop');
     if (labImg) {
       ctx.save();
-      ctx.globalAlpha = 0.58 + reactorLit * 0.18;
+      ctx.globalAlpha = 0.76 + reactorLit * 0.16;
       const scale = Math.max(width / labImg.width, height / labImg.height) * 1.04;
       const dw = labImg.width * scale;
       const dh = labImg.height * scale;
@@ -69,17 +69,17 @@ export class BackgroundRenderer {
         dw,
         dh
       );
-      // Controlled readability vignette so foreground beads & numerals pop cleanly
+      // Soft radial vignette that keeps the 3D lab colors luminous while preserving readability
       const vig = ctx.createRadialGradient(
         width * 0.5,
         height * 0.5,
-        Math.min(width, height) * 0.18,
+        Math.min(width, height) * 0.22,
         width * 0.5,
         height * 0.5,
-        Math.max(width, height) * 0.78
+        Math.max(width, height) * 0.85
       );
-      vig.addColorStop(0, 'rgba(8, 13, 27, 0.42)');
-      vig.addColorStop(1, 'rgba(8, 13, 27, 0.84)');
+      vig.addColorStop(0, 'rgba(8, 13, 27, 0.24)');
+      vig.addColorStop(1, 'rgba(8, 13, 27, 0.68)');
       ctx.globalAlpha = 1;
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, width, height);
