@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { EventBus } from '../src/core/EventBus.js';
 import { GameState } from '../src/core/GameState.js';
+import { AnimationManager } from '../src/engine/AnimationManager.js';
 import { CollisionSystem } from '../src/engine/CollisionSystem.js';
 import { PhysicsEngine } from '../src/engine/PhysicsEngine.js';
+import { StorageService } from '../src/services/StorageService.js';
 import { AbacusSystem } from '../src/systems/AbacusSystem.js';
 import { DifficultyManager } from '../src/systems/DifficultyManager.js';
 import { LevelManager } from '../src/systems/LevelManager.js';
@@ -201,5 +203,40 @@ describe('Conduit Abacus Core Gameplay & Physics', () => {
     gs.setState(GAME_STATES.GAME_OVER);
     gs.setState(GAME_STATES.GAME_COMPLETE);
     assert.equal(gs.current, GAME_STATES.GAME_COMPLETE);
+  });
+
+  it('provides score breakdown and tween completion in ScoreSystem & AnimationManager', () => {
+    const def = levelManager.getLevelDefinition(3);
+    const res = scoreSystem.calculate({
+      levelDef: def,
+      timeRemaining: 80,
+      elapsedSeconds: 55,
+      moves: def.parMoves + 2,
+      energy: 92,
+    });
+    assert.equal(res.breakdown.base, 1500);
+    assert.equal(res.breakdown.timeBonus, 960);
+    assert.equal(res.breakdown.energyBonus, 552);
+    assert.equal(res.breakdown.movePenalty, 40);
+
+    let completed = false;
+    let lastVal = 0;
+    const anim = new AnimationManager();
+    anim.add({
+      duration: 0.2,
+      onUpdate: (v) => {
+        lastVal = v;
+      },
+      onComplete: () => {
+        completed = true;
+      },
+    });
+    anim.update(0.25);
+    assert.equal(completed, true);
+    assert.equal(lastVal, 1);
+
+    const storage = new StorageService();
+    const fallback = storage.loadProgress();
+    assert.equal(fallback.unlockedLevel, 1);
   });
 });
