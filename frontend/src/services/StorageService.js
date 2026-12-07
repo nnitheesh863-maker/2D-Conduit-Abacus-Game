@@ -28,7 +28,7 @@ export class StorageService {
       if (!parsed || typeof parsed !== 'object') {
         return { ...DEFAULT_SAVE, completedLevels: {} };
       }
-      const unlocked = Math.min(5, Math.max(1, Number(parsed.unlockedLevel) || 1));
+      const unlocked = Math.min(6, Math.max(1, Number(parsed.unlockedLevel) || 1));
       return {
         ...DEFAULT_SAVE,
         ...parsed,
@@ -66,7 +66,7 @@ export class StorageService {
       clearedAt: new Date().toISOString(),
     };
 
-    if (levelId >= progress.unlockedLevel && levelId < 5) {
+    if (levelId >= progress.unlockedLevel && levelId < 6) {
       progress.unlockedLevel = levelId + 1;
     }
 
