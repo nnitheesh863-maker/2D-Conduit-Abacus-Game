@@ -4,6 +4,9 @@ export class EffectsRenderer {
   render(ctx, scene, time) {
     this._drawConduitEnergyPackets(ctx, scene, time);
     this._drawParticles(ctx, scene.particles);
+    if (scene.tutorialGuide) {
+      this._drawGuideArrow(ctx, scene.tutorialGuide, scene.conduits, time, scene.reducedMotion);
+    }
   }
 
   _drawConduitEnergyPackets(ctx, scene, time) {
@@ -11,22 +14,22 @@ export class EffectsRenderer {
     if (!conduits || reducedMotion) return;
 
     ctx.save();
-    // Subtle plasma pulses traveling horizontally through conduits
     for (const conduit of conduits) {
       const span = conduit.maxX - conduit.minX;
       if (span <= 0) continue;
-      const progress = ((time * 0.45 + conduit.index * 0.27) % 1 + 1) % 1;
-      const px = conduit.minX + span * progress;
-      ctx.fillStyle = GAME_CONFIG.COLORS.CYAN;
-      ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
-      ctx.shadowBlur = 10;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      ctx.arc(px, conduit.y, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      for (let k = 0; k < 2; k++) {
+        const progress = ((time * 0.42 + conduit.index * 0.27 + k * 0.5) % 1 + 1) % 1;
+        const px = conduit.minX + span * progress;
+        ctx.fillStyle = k === 0 ? GAME_CONFIG.COLORS.CYAN : GAME_CONFIG.COLORS.VIOLET;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(px, conduit.y, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Energy packets ascending/descending stabilized bridges
     if (bridges) {
       for (const bridge of bridges) {
         if (!bridge.isStable) continue;
@@ -38,13 +41,119 @@ export class EffectsRenderer {
         const py = cA.y + (cB.y - cA.y) * t;
         ctx.fillStyle = '#E6FFF1';
         ctx.shadowColor = GAME_CONFIG.COLORS.BRIDGE;
-        ctx.shadowBlur = 12;
-        ctx.globalAlpha = 0.9;
+        ctx.shadowBlur = 14;
+        ctx.globalAlpha = 0.92;
         ctx.beginPath();
-        ctx.arc(x, py, 3.8, 0, Math.PI * 2);
+        ctx.arc(x, py, 4.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
+    ctx.restore();
+  }
+
+  _drawGuideArrow(ctx, guide, conduits, time, reducedMotion) {
+    const { bead, targetCol, label } = guide;
+    const conduit = conduits?.[bead?.conduitIndex];
+    if (!bead || !conduit) return;
+
+    const targetX = conduit.slotXPositions[targetCol];
+    if (targetX === undefined) return;
+
+    const dir = targetX >= bead.x ? 1 : -1;
+    const y = conduit.y;
+    const startX = bead.x + dir * (bead.radius + 10);
+    const endX = targetX - dir * 18;
+    const arcY = y - bead.radius - 28;
+    const bob = reducedMotion ? 0 : Math.sin(time * 4.5) * 4;
+
+    ctx.save();
+
+    // Pulsing target socket halo
+    const sonar = reducedMotion ? 0.5 : (time * 1.35) % 1;
+    ctx.beginPath();
+    ctx.arc(targetX, y, 16 + sonar * 22, 0, Math.PI * 2);
+    ctx.strokeStyle = GAME_CONFIG.COLORS.BRIDGE;
+    ctx.globalAlpha = (1 - sonar) * 0.85;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(targetX, y, 14, 0, Math.PI * 2);
+    ctx.strokeStyle = GAME_CONFIG.COLORS.CYAN;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Pulsing highlight around the source bead
+    ctx.beginPath();
+    ctx.arc(bead.x, y, bead.radius + 9 + (reducedMotion ? 0 : Math.sin(time * 5) * 2), 0, Math.PI * 2);
+    ctx.strokeStyle = GAME_CONFIG.COLORS.AMBER;
+    ctx.shadowColor = GAME_CONFIG.COLORS.AMBER;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Glowing curved energy guide arrow above the conduit
+    const ctrlX = (startX + endX) * 0.5;
+    const shaftStartX = bead.x;
+    const shaftEndX = targetX;
+    const shaftY = arcY + bob;
+
+    const arrowGrad = ctx.createLinearGradient(shaftStartX, shaftY, shaftEndX, shaftY);
+    arrowGrad.addColorStop(0, GAME_CONFIG.COLORS.AMBER);
+    arrowGrad.addColorStop(0.5, GAME_CONFIG.COLORS.CYAN);
+    arrowGrad.addColorStop(1, GAME_CONFIG.COLORS.BRIDGE);
+
+    ctx.shadowColor = GAME_CONFIG.COLORS.CYAN;
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = arrowGrad;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([10, 7]);
+    ctx.lineDashOffset = reducedMotion ? 0 : -time * 42;
+
+    ctx.beginPath();
+    ctx.moveTo(shaftStartX, y - bead.radius - 6);
+    ctx.quadraticCurveTo(ctrlX, shaftY - 22, shaftEndX, y - 22);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Crisp glowing arrowhead pointing right into target slot
+    const tipX = shaftEndX;
+    const tipY = y - 18;
+    ctx.fillStyle = GAME_CONFIG.COLORS.BRIDGE;
+    ctx.shadowColor = GAME_CONFIG.COLORS.BRIDGE;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - 8, tipY - 12);
+    ctx.lineTo(tipX + 8, tipY - 12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Floating directional pill callout
+    ctx.shadowBlur = 0;
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    const textW = ctx.measureText(label).width + 22;
+    const pillX = ctrlX - textW * 0.5;
+    const pillY = shaftY - 40;
+
+    ctx.fillStyle = 'rgba(8, 13, 27, 0.92)';
+    ctx.strokeStyle = GAME_CONFIG.COLORS.CYAN;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(pillX, pillY, textW, 24, 12);
+    } else {
+      ctx.rect(pillX, pillY, textW, 24);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = GAME_CONFIG.COLORS.TEXT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, ctrlX, pillY + 12.5);
+
     ctx.restore();
   }
 

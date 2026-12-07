@@ -118,13 +118,22 @@ export class EntityRenderer {
       const { minX, maxX, y, height = 14 } = conduit;
       const w = maxX - minX;
 
-      // Metallic conduit housing
-      this._roundRect(ctx, minX - 18, y - height * 0.65, w + 36, height * 1.3, 8);
+      // Metallic conduit housing with riveted industrial end-caps
+      this._roundRect(ctx, minX - 22, y - height * 0.72, w + 44, height * 1.44, 9);
       ctx.fillStyle = '#091225';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(52, 120, 255, 0.35)';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(52, 120, 255, 0.45)';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
+
+      for (const capX of [minX - 22, maxX + 12]) {
+        this._roundRect(ctx, capX, y - height * 0.85, 10, height * 1.7, 3);
+        ctx.fillStyle = '#192C56';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
       // Inner plasma core rail with multi-stop cyan/blue/violet luminance
       const railGrad = ctx.createLinearGradient(minX, y, maxX, y);

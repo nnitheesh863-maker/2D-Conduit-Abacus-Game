@@ -124,8 +124,23 @@ export class BackgroundRenderer {
     }
     ctx.restore();
 
-    // Layer 3: Floating atmospheric plasma dust motes
+    // Layer 3: Floating atmospheric plasma dust motes + rising substation energy filaments
     ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const busX = width * (0.14 + i * 0.24) + px1 * 0.5;
+      const flowY = ((time * (0.18 + i * 0.04) + i * 0.25) % 1) * height;
+      const busGrad = ctx.createLinearGradient(busX, flowY - 80, busX, flowY + 80);
+      busGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
+      busGrad.addColorStop(0.5, i % 2 === 0 ? 'rgba(0, 229, 255, 0.28)' : 'rgba(168, 85, 247, 0.26)');
+      busGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      ctx.strokeStyle = busGrad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(busX, Math.max(0, flowY - 80));
+      ctx.lineTo(busX, Math.min(height, flowY + 80));
+      ctx.stroke();
+    }
+
     for (const mote of this.motes) {
       ctx.fillStyle = mote.hue;
       ctx.globalAlpha = mote.alpha;

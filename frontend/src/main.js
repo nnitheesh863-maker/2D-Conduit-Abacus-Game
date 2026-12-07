@@ -220,6 +220,10 @@ export class ConduitAbacusApp {
         this.gameState.popOverlay();
         this._renderScreen();
       },
+      onStartGuided: () => {
+        this.audioManager?.playClick();
+        this.startLevel(1);
+      },
     });
 
     this.victoryScreen = new VictoryScreen({

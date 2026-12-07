@@ -1,9 +1,153 @@
 import { createEl } from '../utils/helpers.js';
 
 export class TutorialUI {
-  constructor({ onBack }) {
+  constructor({ onBack, onStartGuided }) {
     this.onBack = onBack;
+    this.onStartGuided = onStartGuided;
     this.bannerEl = null;
+  }
+
+  _buildGuideDiagram(kind) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 260 88');
+    svg.setAttribute('class', 'guide-diagram-svg');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const rail = (y) => {
+      const l = document.createElementNS(svgNS, 'line');
+      l.setAttribute('x1', '20');
+      l.setAttribute('y1', String(y));
+      l.setAttribute('x2', '240');
+      l.setAttribute('y2', String(y));
+      l.setAttribute('stroke', '#3478FF');
+      l.setAttribute('stroke-width', '5');
+      l.setAttribute('stroke-linecap', 'round');
+      return l;
+    };
+
+    if (kind === 'slide') {
+      svg.appendChild(rail(52));
+      for (const sx of [60, 130, 200]) {
+        const sock = document.createElementNS(svgNS, 'circle');
+        sock.setAttribute('cx', String(sx));
+        sock.setAttribute('cy', '52');
+        sock.setAttribute('r', '7');
+        sock.setAttribute('fill', '#080D1B');
+        sock.setAttribute('stroke', '#00E5FF');
+        sock.setAttribute('stroke-width', '2');
+        svg.appendChild(sock);
+      }
+      const arrow = document.createElementNS(svgNS, 'path');
+      arrow.setAttribute('d', 'M70 26 Q130 6 192 28');
+      arrow.setAttribute('fill', 'none');
+      arrow.setAttribute('stroke', '#00E5FF');
+      arrow.setAttribute('stroke-width', '3');
+      arrow.setAttribute('class', 'guide-flow-arrow');
+      svg.appendChild(arrow);
+
+      const head = document.createElementNS(svgNS, 'polygon');
+      head.setAttribute('points', '198,32 184,29 191,20');
+      head.setAttribute('fill', '#66F2A3');
+      svg.appendChild(head);
+
+      const bead = document.createElementNS(svgNS, 'circle');
+      bead.setAttribute('cx', '60');
+      bead.setAttribute('cy', '52');
+      bead.setAttribute('r', '15');
+      bead.setAttribute('fill', '#FF6B6B');
+      bead.setAttribute('stroke', '#EAF2FF');
+      bead.setAttribute('stroke-width', '2');
+      bead.setAttribute('class', 'guide-slide-bead');
+      svg.appendChild(bead);
+    } else if (kind === 'sum') {
+      const col = document.createElementNS(svgNS, 'rect');
+      col.setAttribute('x', '96');
+      col.setAttribute('y', '10');
+      col.setAttribute('width', '68');
+      col.setAttribute('height', '68');
+      col.setAttribute('rx', '10');
+      col.setAttribute('fill', 'rgba(102, 242, 163, 0.14)');
+      col.setAttribute('stroke', '#66F2A3');
+      col.setAttribute('stroke-width', '2');
+      svg.appendChild(col);
+
+      for (const [txt, y, colr] of [
+        ['REQ 3', 28, '#00E5FF'],
+        ['+2  &  -1', 49, '#EAF2FF'],
+        ['✓ SUM 3', 68, '#66F2A3'],
+      ]) {
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', '130');
+        t.setAttribute('y', String(y));
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', colr);
+        t.setAttribute('font-size', '11');
+        t.setAttribute('font-family', 'JetBrains Mono, monospace');
+        t.setAttribute('font-weight', '700');
+        t.textContent = txt;
+        svg.appendChild(t);
+      }
+    } else if (kind === 'polarity') {
+      svg.appendChild(rail(26));
+      svg.appendChild(rail(64));
+      const beam = document.createElementNS(svgNS, 'line');
+      beam.setAttribute('x1', '130');
+      beam.setAttribute('y1', '26');
+      beam.setAttribute('x2', '130');
+      beam.setAttribute('y2', '64');
+      beam.setAttribute('stroke', '#66F2A3');
+      beam.setAttribute('stroke-width', '5');
+      beam.setAttribute('class', 'guide-bridge-pulse');
+      svg.appendChild(beam);
+
+      for (const [cy, fill, label] of [
+        [26, '#FF6B6B', '+'],
+        [64, '#39D9FF', '-'],
+      ]) {
+        const c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('cx', '130');
+        c.setAttribute('cy', String(cy));
+        c.setAttribute('r', '14');
+        c.setAttribute('fill', fill);
+        c.setAttribute('stroke', '#66F2A3');
+        c.setAttribute('stroke-width', '2.5');
+        svg.appendChild(c);
+
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', '130');
+        t.setAttribute('y', String(cy + 4));
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', '#080D1B');
+        t.setAttribute('font-size', '14');
+        t.setAttribute('font-weight', '700');
+        t.textContent = label;
+        svg.appendChild(t);
+      }
+    } else {
+      svg.appendChild(rail(50));
+      const zone = document.createElementNS(svgNS, 'rect');
+      zone.setAttribute('x', '78');
+      zone.setAttribute('y', '24');
+      zone.setAttribute('width', '104');
+      zone.setAttribute('height', '48');
+      zone.setAttribute('rx', '8');
+      zone.setAttribute('fill', 'rgba(240, 68, 200, 0.2)');
+      zone.setAttribute('stroke', '#FFB547');
+      zone.setAttribute('stroke-width', '2');
+      zone.setAttribute('stroke-dasharray', '5 4');
+      zone.setAttribute('class', 'guide-surge-pulse');
+      svg.appendChild(zone);
+
+      const bolt = document.createElementNS(svgNS, 'polyline');
+      bolt.setAttribute('points', '94,50 116,40 128,58 148,42 166,50');
+      bolt.setAttribute('fill', 'none');
+      bolt.setAttribute('stroke', '#F044C8');
+      bolt.setAttribute('stroke-width', '3');
+      svg.appendChild(bolt);
+    }
+
+    return svg;
   }
 
   renderHowToPlay(container) {
@@ -15,46 +159,60 @@ export class TutorialUI {
     });
 
     const header = createEl('div', { className: 'panel-header' });
-    header.appendChild(createEl('h2', { className: 'panel-title', text: 'Substation Manual' }));
+    header.appendChild(createEl('h2', { className: 'panel-title', text: 'Visual Relay Guide' }));
     const backBtn = createEl('button', {
-      className: 'btn btn-primary',
+      className: 'btn btn-ghost',
       text: 'Back to Menu',
       attrs: { type: 'button' },
     });
     backBtn.addEventListener('click', () => this.onBack());
     header.appendChild(backBtn);
 
-    const steps = createEl('div', { className: 'tutorial-steps' });
+    const steps = createEl('div', { className: 'tutorial-steps guide-grid' });
     const entries = [
       {
-        title: '1. Slide Plasma Beads Horizontally',
-        body: 'Drag any bead with mouse or touch along its horizontal plasma conduit. On keyboard, use ArrowUp / ArrowDown (or Tab) to select a bead, then ArrowLeft / ArrowRight (or A / D) to slide it between relay columns.',
+        kind: 'slide',
+        title: '1. Follow the Guide Arrow & Slide Beads',
+        body: 'Drag beads horizontally along their glowing plasma conduit—or use Arrow / WASD keys. In Sector 01, animated energy arrows point directly to each target slot.',
       },
       {
+        kind: 'sum',
         title: '2. Balance Every Column Sum',
-        body: 'Each vertical relay column displays a Target Sum at the top and its Current Sum at the bottom. Beads resting in a column add their numeric values together. Match all column targets simultaneously.',
+        body: 'Each vertical relay channel displays REQ (target sum) above and SUM below. Align beads so every column equals its target simultaneously.',
       },
       {
-        title: '3. Pair Opposite Polarities to Form Bridges',
-        body: 'Red (+) Positive beads and Cyan (-) Negative beads aligned vertically across designated bridge sockets generate a glowing green Stable Electrical Bridge. Same-polarity pairs (+/+ or -/-) trigger a mismatch and will not conduct.',
+        kind: 'polarity',
+        title: '3. Pair Opposite Polarities (+ & -)',
+        body: 'Align a Red (+) Positive bead with a Cyan (-) Negative bead on bridge sockets to ignite a green Stable Electrical Bridge.',
       },
       {
-        title: '4. Evade Electrical Surges & Obstacles',
-        body: 'High-voltage surges always display an amber warning phase before discharging in magenta. Keep beads clear of active surge zones and moving arc dampers to preserve Substation Energy before the countdown expires.',
+        kind: 'surge',
+        title: '4. Evade Surges & Insulator Barriers',
+        body: 'Amber warning zones count down before magenta surges discharge. Keep unstabilized beads out of active surges and plan around ceramic barriers.',
       },
     ];
 
     for (const entry of entries) {
-      const card = createEl('div', { className: 'tutorial-step' });
+      const card = createEl('div', { className: 'tutorial-step guide-card' });
+      card.appendChild(this._buildGuideDiagram(entry.kind));
       card.appendChild(createEl('h3', { text: entry.title }));
       card.appendChild(createEl('p', { text: entry.body }));
       steps.appendChild(card);
     }
 
-    panel.append(header, steps);
+    const actions = createEl('div', { className: 'action-row' });
+    const playBtn = createEl('button', {
+      className: 'btn btn-primary',
+      text: 'Play Guided Sector 01 →',
+      attrs: { type: 'button' },
+    });
+    playBtn.addEventListener('click', () => this.onStartGuided?.());
+    actions.append(playBtn);
+
+    panel.append(header, steps, actions);
     backdrop.appendChild(panel);
     container.appendChild(backdrop);
-    backBtn.focus();
+    playBtn.focus();
   }
 
   renderCredits(container, leaderboard = []) {

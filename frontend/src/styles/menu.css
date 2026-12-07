@@ -393,6 +393,62 @@
   gap: 12px;
 }
 
+.guide-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-diagram-svg {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  background: rgba(8, 13, 27, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  padding: 4px;
+}
+
+.guide-flow-arrow {
+  stroke-dasharray: 8 5;
+  animation: guide-dash 1.2s linear infinite;
+}
+
+.guide-slide-bead {
+  animation: guide-slide 2.2s var(--ease-in-out) infinite;
+}
+
+.guide-bridge-pulse {
+  animation: intro-pulse-glow 1.4s ease-in-out infinite;
+}
+
+.guide-surge-pulse {
+  animation: intro-pulse-glow 1s ease-in-out infinite;
+}
+
+@keyframes guide-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@keyframes guide-slide {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  55%,
+  80% {
+    transform: translateX(140px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 .tutorial-step {
   padding: 14px;
   border-radius: var(--radius-md);

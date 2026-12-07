@@ -349,6 +349,7 @@ export class Game {
         pointerOffset: this.pointerOffset,
         reactorLit: this.reactorLit,
         particles: this.particleSystem?.particles || [],
+        tutorialGuide: this.getTutorialGuide(),
         reducedMotion: this.reducedMotion,
       },
       time
@@ -481,6 +482,34 @@ export class Game {
       return `Adjust Column 0${unsolvedCol.index + 1} to reach Target ${unsolvedCol.targetSum} (currently ${unsolvedCol.currentSum}).`;
     }
     return 'All relays aligned — hold steady!';
+  }
+
+  getTutorialGuide() {
+    if (!this.activeLevelDef || this.activeLevelDef.id !== 1 || this.levelFinished) {
+      return null;
+    }
+
+    const steps = [
+      { beadId: 'l1-b1', targetCol: 0, label: 'DRAG +2 LEFT → COL 01' },
+      { beadId: 'l1-b2', targetCol: 1, label: 'SLIDE -3 LEFT → COL 02' },
+      { beadId: 'l1-b4', targetCol: 2, label: 'SLIDE +4 RIGHT → COL 03' },
+    ];
+
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i];
+      const bead = this.beads.find((b) => b.id === step.beadId);
+      if (bead && bead.colIndex !== step.targetCol) {
+        this.tutorialStep = i;
+        return {
+          stepIndex: i,
+          bead,
+          targetCol: step.targetCol,
+          label: step.label,
+        };
+      }
+    }
+
+    return null;
   }
 
   _findBeadAt(pt, hitMultiplier = 1.25) {

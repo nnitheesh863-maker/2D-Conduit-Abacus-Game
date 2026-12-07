@@ -131,7 +131,7 @@ export class MainMenu {
     const items = [
       {
         label: unlockedLevel > 1 ? 'Continue Sector' : 'Start Game',
-        meta: `Sector 0${unlockedLevel}`,
+        meta: unlockedLevel > 1 ? `Sector 0${unlockedLevel}` : 'Sector 01 · Guided',
         primary: true,
         action: () => this.onStart(unlockedLevel),
       },
@@ -142,7 +142,7 @@ export class MainMenu {
       },
       {
         label: 'How to Play',
-        meta: 'Controls & Rules',
+        meta: 'Animated Arrow Guide',
         action: () => this.onHowToPlay(),
       },
       {
