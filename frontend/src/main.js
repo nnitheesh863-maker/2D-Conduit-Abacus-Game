@@ -120,7 +120,7 @@ export class ConduitAbacusApp {
     this.hud = new GameHUD(this.hudRoot, this.eventBus, {
       onHint: () => {
         this.audioManager?.playClick();
-        const hint = this.game.getHintText();
+        const hint = this.game.triggerHintGuide(6);
         if (hint) this.showToast(hint, 'info');
       },
       onPause: () => this.pauseGame(),
@@ -441,7 +441,7 @@ export class ConduitAbacusApp {
     } else if (event.key === 'r' || event.key === 'R') {
       this.startLevel(this.gameState.activeLevelId);
     } else if (event.key === 'h' || event.key === 'H') {
-      const hint = this.game.getHintText();
+      const hint = this.game.triggerHintGuide(6);
       if (hint) this.showToast(hint, 'info');
     } else if (event.key === 'm' || event.key === 'M') {
       this.toggleMute();
