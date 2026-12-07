@@ -215,6 +215,19 @@ export class LoadingScreen {
         ctx.textBaseline = 'middle';
         ctx.fillText(sign, p.x, p.y + 0.5);
       }
+
+      // Orbiting luminous plasma sparks around the 3D pylon
+      for (let s = 0; s < 6; s++) {
+        const a = t * 2.1 + s * 1.047;
+        const px = size * 0.5 + Math.cos(a) * (88 + Math.sin(t * 3 + s) * 8);
+        const py = size * 0.5 + Math.sin(a * 1.3) * 58;
+        ctx.fillStyle = s % 2 === 0 ? GAME_CONFIG.COLORS.CYAN : GAME_CONFIG.COLORS.MAGENTA;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
 
       this.rafId = requestAnimationFrame(drawFrame);
