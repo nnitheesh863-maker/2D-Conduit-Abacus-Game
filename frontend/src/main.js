@@ -100,7 +100,7 @@ export class ConduitAbacusApp {
 
     this.inputManager = new InputManager(this.canvas, {
       onPointerDown: (pt, ev) => {
-        this.audioManager?.unlock();
+        this.audioManager?.markUserGesture();
         this.game.onPointerDown(pt, ev);
       },
       onPointerMove: (pt) => this.game.onPointerMove(pt),
@@ -251,6 +251,9 @@ export class ConduitAbacusApp {
 
   _bindEvents() {
     window.addEventListener('resize', () => this.game.resize());
+    const unlockAudio = () => this.audioManager?.markUserGesture();
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
 
     this.eventBus.on(EVENTS.STATE_CHANGED, () => this._renderScreen());
     this.eventBus.on(EVENTS.TOAST, ({ message, tone }) => this.showToast(message, tone));
@@ -300,7 +303,6 @@ export class ConduitAbacusApp {
 
   startLevel(levelId) {
     this.gameState.clearOverlays();
-    this.audioManager?.unlock();
     this.audioManager?.startAmbience();
     this.game.loadLevel(levelId);
     this.socketService?.joinSector(levelId, this.progress.callsign);

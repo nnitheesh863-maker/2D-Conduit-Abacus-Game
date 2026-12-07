@@ -5,6 +5,8 @@ export class AudioManager {
     this.sfxGain = null;
     this.musicGain = null;
     this.ambienceNodes = null;
+    this.hasUserGesture = false;
+    this.ambienceRequested = false;
     this.settings = {
       masterVolume: 0.75,
       sfxVolume: 0.85,
@@ -14,8 +16,16 @@ export class AudioManager {
     };
   }
 
+  markUserGesture() {
+    this.hasUserGesture = true;
+    this.unlock();
+    if (this.ambienceRequested && !this.ambienceNodes) {
+      this.startAmbience();
+    }
+  }
+
   unlock() {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined' || !this.hasUserGesture) return false;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return false;
 
@@ -34,7 +44,7 @@ export class AudioManager {
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    return true;
+    return this.ctx.state === 'running';
   }
 
   applySettings(nextSettings) {
@@ -48,7 +58,8 @@ export class AudioManager {
   }
 
   startAmbience() {
-    if (!this.unlock() || this.ambienceNodes || !this.ctx) return;
+    this.ambienceRequested = true;
+    if (!this.hasUserGesture || !this.unlock() || this.ambienceNodes || !this.ctx) return;
 
     const oscA = this.ctx.createOscillator();
     const oscB = this.ctx.createOscillator();
@@ -75,6 +86,7 @@ export class AudioManager {
   }
 
   stopAmbience() {
+    this.ambienceRequested = false;
     if (!this.ambienceNodes) return;
     try {
       this.ambienceNodes.oscA.stop();
@@ -86,7 +98,7 @@ export class AudioManager {
   }
 
   _tone({ freq = 440, endFreq = null, type = 'sine', duration = 0.12, gainVal = 0.18, delay = 0 }) {
-    if (!this.unlock() || !this.ctx || this.settings.muted) return;
+    if (!this.hasUserGesture || !this.unlock() || !this.ctx || this.settings.muted) return;
     const start = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();

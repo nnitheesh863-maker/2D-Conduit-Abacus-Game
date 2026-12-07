@@ -1,3 +1,4 @@
+import { ASSET_MANIFEST } from '../config/assetConfig.js';
 import { createEl } from '../utils/helpers.js';
 
 export class MainMenu {
@@ -95,7 +96,7 @@ export class MainMenu {
     const brand = createEl('div', { className: 'menu-brand' });
     const crest = createEl('img', {
       className: 'menu-crest',
-      attrs: { src: '/assets/images/ui/substation-crest.svg', alt: '' },
+      attrs: { src: ASSET_MANIFEST.images.substationCrest, alt: '' },
     });
     const titles = createEl('div');
     titles.appendChild(createEl('div', { className: 'menu-kicker', text: 'SUBSTATION G1203' }));
