@@ -8,6 +8,7 @@ import './styles/hud.css';
 import './styles/responsive.css';
 
 import { AssetLoader } from './core/AssetLoader.js';
+import { AudioManager } from './core/AudioManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Game } from './core/Game.js';
 import { GameLoop } from './core/GameLoop.js';
@@ -54,7 +55,7 @@ export class ConduitAbacusApp {
     this.settings = this.storage.loadSettings();
     this.progress = this.storage.loadProgress();
 
-    this.audioManager = services.audioManager || null;
+    this.audioManager = services.audioManager || new AudioManager(this.settings);
     this.apiService = services.apiService || null;
     this.socketService = services.socketService || null;
 
