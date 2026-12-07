@@ -25,10 +25,18 @@ export class StorageService {
       const raw = localStorage.getItem(GAME_CONFIG.STORAGE_KEY);
       if (!raw) return { ...DEFAULT_SAVE, completedLevels: {} };
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        return { ...DEFAULT_SAVE, completedLevels: {} };
+      }
+      const unlocked = Math.min(5, Math.max(1, Number(parsed.unlockedLevel) || 1));
       return {
         ...DEFAULT_SAVE,
         ...parsed,
-        completedLevels: parsed.completedLevels || {},
+        unlockedLevel: unlocked,
+        completedLevels:
+          parsed.completedLevels && typeof parsed.completedLevels === 'object'
+            ? parsed.completedLevels
+            : {},
       };
     } catch {
       return { ...DEFAULT_SAVE, completedLevels: {} };
