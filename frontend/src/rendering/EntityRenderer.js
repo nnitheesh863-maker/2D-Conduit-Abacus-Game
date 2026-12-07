@@ -149,26 +149,40 @@ export class EntityRenderer {
         ctx.stroke();
       }
 
-      // Inner plasma core rail with multi-stop cyan/blue/violet luminance
+      // Inner plasma core rail with multi-stop cyan/blue/violet luminance + glass sheen
       const railGrad = ctx.createLinearGradient(minX, y, maxX, y);
       const shift = (Math.sin(time * 2.2 + conduit.index) + 1) * 0.5;
-      railGrad.addColorStop(0, 'rgba(52, 120, 255, 0.58)');
-      railGrad.addColorStop(0.2 + shift * 0.55, 'rgba(0, 229, 255, 0.95)');
-      railGrad.addColorStop(0.85, 'rgba(168, 85, 247, 0.72)');
-      railGrad.addColorStop(1, 'rgba(52, 120, 255, 0.58)');
+      railGrad.addColorStop(0, 'rgba(52, 120, 255, 0.62)');
+      railGrad.addColorStop(0.2 + shift * 0.55, 'rgba(0, 229, 255, 0.98)');
+      railGrad.addColorStop(0.85, 'rgba(168, 85, 247, 0.78)');
+      railGrad.addColorStop(1, 'rgba(52, 120, 255, 0.62)');
 
-      this._roundRect(ctx, minX - 6, y - 3, w + 12, 6, 3);
+      this._roundRect(ctx, minX - 6, y - 3.5, w + 12, 7, 3.5);
       ctx.fillStyle = railGrad;
       ctx.fill();
 
-      // Slot anchor sockets along the conduit
+      // White-hot inner filament along conduit axis
+      ctx.strokeStyle = 'rgba(234, 248, 255, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(minX, y - 1);
+      ctx.lineTo(maxX, y - 1);
+      ctx.stroke();
+
+      // Slot anchor sockets with metallic clamps & indicator diodes
       for (const sx of conduit.slotXPositions) {
+        ctx.fillStyle = '#152447';
+        ctx.fillRect(sx - 8, y - 10, 16, 20);
+        ctx.strokeStyle = 'rgba(154, 176, 212, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx - 8, y - 10, 16, 20);
+
         ctx.fillStyle = 'rgba(8, 13, 27, 0.95)';
         ctx.beginPath();
-        ctx.arc(sx, y, 6, 0, Math.PI * 2);
+        ctx.arc(sx, y, 6.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(0, 229, 255, 0.42)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.55)';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
       }
       ctx.restore();
